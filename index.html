@@ -1919,5 +1919,32 @@ nav.pwa-nav.bs-bottom-nav button.active{background:color-mix(in srgb,var(--bs-ac
   background-image:linear-gradient(var(--bs-accent),var(--bs-accent))!important;
 }
 </style>
+
+<style id="backstage-equipment-copper-v6">
+/* The live Equipment page uses .eq-category, not .equipment-category-buttons. */
+#equipment .eq-category,
+#equipment .eq-category *,
+#equipment .eq-category svg,
+#equipment .eq-category svg *,
+#equipment .eq-category .bs-icon,
+#equipment .eq-category .bs-icon *,
+#equipment .create-icon,
+#equipment .create-icon *,
+#equipment .create-icon svg,
+#equipment .create-icon svg *,
+#equipment .category-icon,
+#equipment .category-icon *,
+#equipment .category-icon svg,
+#equipment .category-icon svg *{
+  color:var(--bs-accent,#c88755)!important;
+  stroke:var(--bs-accent,#c88755)!important;
+  fill:none!important;
+}
+#equipment .eq-category svg,
+#equipment .create-icon svg,
+#equipment .category-icon svg{width:22px!important;height:22px!important}
+#equipment .eq-category.active{border-color:var(--bs-accent,#c88755)!important;box-shadow:inset 3px 0 var(--bs-accent,#c88755)!important}
+#equipment .eq-category:focus-visible{outline:2px solid var(--bs-accent,#c88755)!important;outline-offset:2px}
+</style>
 </body>
 </html>
