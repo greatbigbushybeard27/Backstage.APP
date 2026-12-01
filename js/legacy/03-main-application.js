@@ -45,7 +45,7 @@ function vehicleStatus(v){
  return 'Booked';
 }
 
-function ensureNotifications(){data.notifications=Array.isArray(data.notifications)?data.notifications:[];}
+function ensureNotifications(){data.notifications=Array.isArray(data.notifications)?data.notifications:[];return data.notifications;}
 function notificationKey(key){ensureNotifications();return data.notifications.some(n=>n.key===key);}
 function addNotification(type,title,message,key,opts={}){ensureNotifications();if(notificationKey(key))return false;data.notifications.unshift({id:makeId('note'),key,type,title,message,at:new Date().toISOString(),read:false});data.notifications=data.notifications.slice(0,200);save();if(opts.phone&&'Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body:message,tag:key})}catch(e){}}return true;}
 function unreadNotificationCount(){ensureNotifications();ensureTasks();return data.notifications.filter(n=>!n.read&&!/^wind-/i.test(String(n.key||''))&&!/wind warning|wind alert|gusts? up to/i.test(String(n.title||'')+' '+String(n.message||''))).length+data.tasks.filter(t=>t.status!=='Complete').length;}
