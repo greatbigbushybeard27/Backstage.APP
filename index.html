@@ -1873,5 +1873,51 @@ nav.pwa-nav.bs-bottom-nav button.active{background:color-mix(in srgb,var(--bs-ac
 #events input[type="checkbox"],#events input[type="radio"]{accent-color:var(--bs-accent)!important}
 #equipment button:focus-visible,#events button:focus-visible{outline:2px solid var(--bs-accent)!important;outline-offset:2px}
 </style>
+
+<style id="backstage-copper-icons-v5">
+/* Copper replaces legacy mint-green decorative icons and active underlines. */
+#equipment .equipment-category-buttons button,
+#equipment .equipment-category-buttons button *,
+#equipment .equipment-category-buttons button svg,
+#equipment .equipment-category-buttons button svg *,
+#equipment .equipment-category-buttons button .bs-icon,
+#equipment .equipment-category-buttons button .bs-icon *,
+#equipment .equipment-category-buttons button i{
+  color:var(--bs-accent)!important;
+  stroke:var(--bs-accent)!important;
+  fill:none!important;
+}
+#events .section-head .actions button[aria-pressed="true"],
+#events .section-head .actions button[aria-pressed="true"] *,
+#events .section-head .actions button[aria-pressed="true"] svg,
+#events .section-head .actions button[aria-pressed="true"] svg *{
+  color:var(--bs-accent)!important;
+  stroke:var(--bs-accent)!important;
+}
+#dashboard .calendar-view-tabs button.active,
+#dashboard .calendar-view-tabs button.active *,
+.calendar-view-tabs button.active,
+.calendar-view-tabs button.active *{
+  border-bottom-color:var(--bs-accent)!important;
+  text-decoration-color:var(--bs-accent)!important;
+  accent-color:var(--bs-accent)!important;
+}
+#dashboard .calendar-view-tabs button.active::before,
+#dashboard .calendar-view-tabs button.active::after,
+#dashboard .calendar-view-tabs button.active *::before,
+#dashboard .calendar-view-tabs button.active *::after,
+.calendar-view-tabs button.active::before,
+.calendar-view-tabs button.active::after,
+.calendar-view-tabs button.active *::before,
+.calendar-view-tabs button.active *::after{
+  background-color:var(--bs-accent)!important;
+  border-color:var(--bs-accent)!important;
+  box-shadow:none!important;
+}
+#dashboard .calendar-view-tabs button.active span,
+.calendar-view-tabs button.active span{
+  background-image:linear-gradient(var(--bs-accent),var(--bs-accent))!important;
+}
+</style>
 </body>
 </html>
