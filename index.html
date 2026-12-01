@@ -1667,5 +1667,44 @@ body:not(.light-theme) .fleet-booking-bar.off-island span { background-color: #d
 
 
 <script src="./js/legacy/40-theme-settings.js"></script>
+
+<style id="backstage-theme-cascade-fix-v2">
+/* Backstage palette: neutral graphite surfaces, accent colour used sparingly. */
+html,body{background:#101010!important;color:var(--bs-text,#f5f1eb)!important}
+body{--backstage-green:var(--bs-accent)!important;--backstage-green-dark:var(--bs-accent-strong)!important;--backstage-border:var(--bs-border)!important;--backstage-text:var(--bs-text)!important;--backstage-muted:var(--bs-muted)!important;--backstage-panel:var(--bs-panel)!important;--backstage-panel-2:var(--bs-panel-2)!important}
+body:not(.light-theme){background:#101010!important;color:#f4f1eb!important}
+body:not(.light-theme) header,body:not(.light-theme) #backstageMenuDrawer,body:not(.light-theme) .card,body:not(.light-theme) .job-summary,body:not(.light-theme) .create-card{background:#171717!important;color:#f4f1eb!important}
+body:not(.light-theme) .card,body:not(.light-theme) .job-summary,body:not(.light-theme) .create-card{border:1px solid var(--bs-border)!important;border-radius:5px!important;box-shadow:0 5px 18px #0005!important}
+body.light-theme,body.light-theme html{background:#f4f1ec!important;color:#171411!important}
+body.light-theme header,body.light-theme #backstageMenuDrawer,body.light-theme .card,body.light-theme .job-summary,body.light-theme .create-card{background:#fffdfa!important;color:#171411!important}
+body.light-theme .card,body.light-theme .job-summary,body.light-theme .create-card{border:1px solid #ded7ce!important;border-radius:5px!important;box-shadow:0 4px 15px #3020100d!important}
+body header{border-bottom:2px solid var(--bs-accent)!important}
+body button:not(.secondary):not(.tf-compact):not(.tf-track){background:var(--bs-accent)!important;border-color:var(--bs-accent)!important;color:#fff!important}
+body button.secondary{background:var(--bs-panel-2)!important;border:1px solid var(--bs-border)!important;color:var(--bs-text)!important}
+body .pwa-nav{background:#151515!important;border-top:2px solid var(--bs-accent)!important}
+body .pwa-nav button,body .pwa-nav button:not(.secondary){background:transparent!important;border:1px solid transparent!important;color:#aaa49d!important;box-shadow:none!important}
+body .pwa-nav button.active,body .pwa-nav button.active:not(.secondary){background:rgba(255,255,255,.045)!important;border-color:var(--bs-border)!important;color:var(--bs-accent)!important}
+body.light-theme .pwa-nav{background:#fffdfa!important}
+body.light-theme .pwa-nav button,body.light-theme .pwa-nav button:not(.secondary){background:transparent!important;color:#746d65!important}
+body.light-theme .pwa-nav button.active{background:var(--bs-accent-soft)!important;color:var(--bs-accent-strong)!important}
+body #backstageMenuDrawer{background:var(--bs-panel)!important;color:var(--bs-text)!important}
+body .menu-drawer-link,body .menu-drawer-link:not(.secondary){background:transparent!important;color:var(--bs-text)!important;border:1px solid transparent!important}
+body .menu-drawer-link.active,body .menu-drawer-link:hover{background:var(--bs-accent-soft)!important;border-color:var(--bs-border)!important;color:var(--bs-accent)!important}
+body .status-dot{background:var(--bs-accent)!important}
+body .step.active,body .job-progress-fill{background:var(--bs-accent)!important}
+body .step.done{background:var(--bs-accent-soft)!important;color:var(--bs-accent-strong)!important}
+body .calendar-day.today{box-shadow:inset 0 0 0 2px var(--bs-accent)!important}
+body .calendar-event.av,body .calendar-event.portaloo,body .calendar-event.hire,body .calendar-event.marquee{border-left:3px solid var(--bs-accent)!important}
+body #settings .bs-theme-card{background:var(--bs-panel)!important;border:1px solid var(--bs-border)!important;border-radius:5px!important}
+body #settings .bs-theme-info button{background:transparent!important;border:1px solid var(--bs-accent)!important;color:var(--bs-accent)!important;box-shadow:none!important}
+body #settings .bs-theme-card.selected .bs-theme-info button{background:var(--bs-accent)!important;color:#fff!important}
+body #settings .bs-theme-preview{background:#111!important;color:#f5f1eb!important;border-bottom:1px solid var(--bs-border)}
+body #settings .bs-theme-preview-panels span{background:#1d1d1d!important;border:1px solid var(--preview-accent)!important}
+body #settings .bs-theme-preview-accent{background:var(--preview-accent)!important}
+body #settings .bs-settings-section{background:var(--bs-panel)!important;border:1px solid var(--bs-border)!important;border-radius:5px!important}
+body.light-theme input,body.light-theme select,body.light-theme textarea{background:#fff!important;color:#171411!important;border-color:#d7cfc5!important}
+body.light-theme .calendar-grid,body.light-theme .calendar-day{background:#fffdfa!important;color:#171411!important}
+body.light-theme .calendar-weekday{background:#eee9e2!important;color:#171411!important}
+</style>
 </body>
 </html>
