@@ -1,4 +1,4 @@
-/* Regency Events Equipment QR Labels v1
+/* Backstage Equipment QR Labels v1
  * Persistent per-physical-unit QR identities and 50mm printable label sheets.
  * Uses the existing Backstage data/save pipeline; no separate database.
  */
@@ -75,7 +75,7 @@
     const unitText = unitCount(r) > 1 ? 'UNIT ' + String(unit.unitNumber).padStart(2, '0') : 'INDIVIDUAL ITEM';
     const url = qrUrl(unit.token);
     return '<article class="re-label">' +
-      '<header class="re-label-brand"><img src="./regency-label-logo.svg" alt="Regency Events Ltd"></header>' +
+      '<header class="re-label-brand">BACKSTAGE</header>' +
       '<div class="re-label-main"><div class="re-label-copy"><h2>' + safeText(name) + '</h2><p>' + safeText(detail) + '</p></div>' +
       '<div class="re-label-divider"></div><div class="re-label-qr"><div class="re-qr" data-qr="' + safeText(url) + '"></div></div></div>' +
       '<footer class="re-label-footer"><div class="re-label-id"><span>EQUIPMENT ID</span><b>' + safeText(id) + '</b></div><small>' + safeText(unitText) + '</small></footer>' +
@@ -89,7 +89,7 @@
     }
     const labels = entries.map(entry => labelHtml(entry, entry.unit)).join('');
     const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<title>Regency Events Equipment Labels</title>' +
+      '<title>Backstage Equipment Labels</title>' +
       '<style>' +
       '@page{size:A4 portrait;margin:13.5mm}*{box-sizing:border-box}body{margin:0;background:#fff;color:#fff;font-family:Arial,Helvetica,sans-serif}' +
       '.toolbar{position:sticky;top:0;background:#f3f4f6;color:#111;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:14px Arial;z-index:5}' +
@@ -112,7 +112,7 @@
       '.re-label-footer small{align-self:flex-end;font-size:4pt;color:#d1d5db;white-space:nowrap;padding:0 0 1mm}' +
       '.error{color:#991b1b;background:#fee2e2;padding:12px;margin:12px;font:14px Arial}' +
       '@media print{.toolbar{display:none}.sheet{padding:0;gap:4mm}.re-label{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}}' +
-      '</style></head><body><div class="toolbar"><span><b>Regency Events</b> · ' + entries.length + ' equipment label(s) · 50 × 50 mm</span><button onclick="window.print()">Print labels</button></div><main class="sheet">' + labels + '</main>' +
+      '</style></head><body><div class="toolbar"><span><b>Backstage</b> · ' + entries.length + ' equipment label(s) · 50 × 50 mm</span><button onclick="window.print()">Print labels</button></div><main class="sheet">' + labels + '</main>' +
       '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>' +
       'window.addEventListener("load",function(){var nodes=document.querySelectorAll(".re-qr");if(!window.QRCode){document.body.insertAdjacentHTML("afterbegin","<div class=error>QR library could not load. Please reconnect to the internet and reopen the labels.</div>");return;}nodes.forEach(function(node){new QRCode(node,{text:node.getAttribute("data-qr"),width:220,height:220,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});});});' +
       '<\/script></body></html>';
@@ -187,7 +187,7 @@
     overlay.id = 're-equipment-qr-view';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:18px;font-family:Arial,sans-serif';
     overlay.innerHTML = '<section style="width:min(100%,480px);background:#080b09;border:2px solid ' + GREEN + ';border-radius:18px;padding:20px;color:#fff;box-shadow:0 20px 70px #000">' +
-      '<img src="./regency-logo.png" alt="Regency Events" style="display:block;max-width:240px;max-height:58px;object-fit:contain;margin:0 auto 18px">' +
+      '<div style="text-align:center;font-size:20px;font-weight:900;letter-spacing:3px;margin:0 auto 18px">BACKSTAGE</div>' +
       '<div style="color:#79bd8a;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase">' + safeText(match.category.label) + ' · ' + safeText(u.equipmentId) + '</div>' +
       '<h1 style="font-size:26px;line-height:1.1;margin:8px 0">' + safeText(r.name || r.title || 'Unnamed equipment') + '</h1>' +
       '<p style="color:#cbd5ce;margin:0 0 16px">' + safeText(r.description || r.model || r.category || '') + '</p>' +

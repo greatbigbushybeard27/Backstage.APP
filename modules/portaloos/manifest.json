@@ -1,0 +1,9 @@
+{
+  "name": "Portaloo Management",
+  "version": 1,
+  "dependencies": [
+    "jobs"
+  ],
+  "scripts": [],
+  "styles": []
+}

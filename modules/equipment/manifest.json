@@ -1,0 +1,9 @@
+{
+  "name": "Equipment & Stock",
+  "version": 1,
+  "dependencies": [
+    "jobs"
+  ],
+  "scripts": [],
+  "styles": []
+}

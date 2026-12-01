@@ -1,0 +1,10 @@
+{
+  "name": "Marquee Builder",
+  "version": 1,
+  "dependencies": [
+    "jobs",
+    "equipment"
+  ],
+  "scripts": [],
+  "styles": []
+}

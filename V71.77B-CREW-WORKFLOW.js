@@ -1,7 +1,7 @@
 /* V71.77B database-backed crew workflow. Additive integration layer. */
 (function(){
  'use strict';
- const ORG='regency-events', SLOT_KEY='general_crew', SLOT_LABEL='General Crew';
+ const ORG='backstage-events', SLOT_KEY='general_crew', SLOT_LABEL='General Crew';
  const $=id=>document.getElementById(id);
  const esc=s=>typeof window.esc==='function'?window.esc(String(s??'')):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const user=()=>typeof currentUser==='function'?currentUser():null;
@@ -11,8 +11,8 @@
  const dateFmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';
  const timeFmt=v=>v?new Date(v).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
  const state={links:[],requests:[],slots:[],offers:[],allocations:[],loading:false};
- async function auth(){const c=client();if(!c)throw Error('Supabase client is unavailable.');const {data:d,error}=await c.auth.getUser();if(error)throw error;if(!d?.user)throw Error('Please sign in to Supabase before using crew requests.');return d.user;}
- async function loadLinks(){const c=client();const [lr,sr]=await Promise.all([c.from('backstage_crew_identity_links').select('crew_profile_id,auth_user_id,is_active').eq('org_id',ORG).eq('is_active',true),c.from('regency_state').select('state').eq('org_id',ORG).maybeSingle()]);if(lr.error)throw lr.error;if(sr.error)throw sr.error;const users=Array.isArray(sr.data?.state?.users)?sr.data.state.users:[];state.links=(lr.data||[]).map(l=>({id:l.crew_profile_id,crew_profile_id:l.crew_profile_id,authUserId:l.auth_user_id,user:users.find(u=>String(u.id)===String(l.crew_profile_id))}));return state.links;}
+ async function auth(){const c=client();if(!c)throw Error('Supabase client is unavailable.');const {data:d,error}=await c.auth.getUser();if(error)throw error;if(!d?.user)throw Error('Crew requests are unavailable in this local development build.');return d.user;}
+ async function loadLinks(){const c=client();const [lr,sr]=await Promise.all([c.from('backstage_crew_identity_links').select('crew_profile_id,auth_user_id,is_active').eq('org_id',ORG).eq('is_active',true),c.from('backstage_state').select('state').eq('org_id',ORG).maybeSingle()]);if(lr.error)throw lr.error;if(sr.error)throw sr.error;const users=Array.isArray(sr.data?.state?.users)?sr.data.state.users:[];state.links=(lr.data||[]).map(l=>({id:l.crew_profile_id,crew_profile_id:l.crew_profile_id,authUserId:l.auth_user_id,user:users.find(u=>String(u.id)===String(l.crew_profile_id))}));return state.links;}
  async function loadDB(){const c=client(),au=await auth();const [rq,sl,of,al]=await Promise.all([
   c.from('backstage_crew_requests').select('*').eq('org_id',ORG).order('job_date',{ascending:true}),
   c.from('backstage_crew_request_slots').select('*'),
@@ -48,7 +48,7 @@
  window.backstageRespond=async function(id,decision){if(!confirm(decision==='accepted'?'Accept this shift?':decision==='withdrawn'?'Withdraw from this accepted shift?':'Decline this offer?'))return;try{const {data:d,error}=await client().rpc('backstage_respond_to_crew_offer',{p_offer_id:id,p_decision:decision});if(error)throw error;toast(decision==='accepted'?'Shift accepted and confirmed.':decision==='withdrawn'?'Acceptance withdrawn.':'Offer declined.');renderAvailable();if(typeof renderStaffCalendar==='function')renderStaffCalendar();}catch(e){toast(e.message||String(e));}};
  function jobs(){return [...(data.events||[]).map(x=>({...x,_type:'event'})),...(data.jobs||[]).map(x=>({...x,_type:'job'})),...(data.portalooJobs||[]).map(x=>({...x,_type:'portaloo'}))];}
  window.staffRequestForm=async function(){if(!boss())return toast('Director access required.');try{await loadLinks();const list=state.links;const jobList=jobs();const options=jobList.map(j=>`<option value="${esc(j._type+'|'+j.id)}">${esc(j.name||j.title||'Job')} · ${esc(j.date||j.startDate||'')}</option>`).join('');
-  if(!document.getElementById('b77-crew-style')){const st=document.createElement('style');st.id='b77-crew-style';st.textContent=`#b77_personlist{display:grid;gap:8px;margin:12px 0 18px}.b77-person-row{display:grid!important;grid-template-columns:28px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:12px 14px!important;margin:0!important;border:1px solid var(--regency-border,#294237)!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important;text-align:left!important;cursor:pointer}.b77-person-row:has(input:checked){border-color:#238653!important;background:rgba(42,125,75,.22)!important}.b77-person-row input{width:20px!important;height:20px!important;min-width:20px!important;margin:0!important;padding:0!important;accent-color:#238653!important;justify-self:center!important}.b77-person-name{font-weight:650!important;line-height:1.25!important;min-width:0!important}.b77-person-role{font-size:12px!important;font-weight:650!important;white-space:nowrap!important;padding:5px 8px!important;border-radius:20px!important;background:rgba(42,125,75,.18)!important;color:#a9d9bb!important}.b77-mode-hint{margin:8px 0 10px!important;font-size:13px!important;color:var(--muted,#9eaaa4)!important}`;document.head.appendChild(st);}
+  if(!document.getElementById('b77-crew-style')){const st=document.createElement('style');st.id='b77-crew-style';st.textContent=`#b77_personlist{display:grid;gap:8px;margin:12px 0 18px}.b77-person-row{display:grid!important;grid-template-columns:28px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:12px 14px!important;margin:0!important;border:1px solid var(--backstage-border,#294237)!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important;text-align:left!important;cursor:pointer}.b77-person-row:has(input:checked){border-color:#238653!important;background:rgba(42,125,75,.22)!important}.b77-person-row input{width:20px!important;height:20px!important;min-width:20px!important;margin:0!important;padding:0!important;accent-color:#238653!important;justify-self:center!important}.b77-person-name{font-weight:650!important;line-height:1.25!important;min-width:0!important}.b77-person-role{font-size:12px!important;font-weight:650!important;white-space:nowrap!important;padding:5px 8px!important;border-radius:20px!important;background:rgba(42,125,75,.18)!important;color:#a9d9bb!important}.b77-mode-hint{margin:8px 0 10px!important;font-size:13px!important;color:var(--muted,#9eaaa4)!important}`;document.head.appendChild(st);}
   const roleLabel=x=>{const v=String(x.user.staffType||x.user.employmentCategory||x.user.crewType||x.user.role||'Crew').toLowerCase();if(v.includes('director'))return 'Director';if(v.includes('senior'))return 'Senior Crew';if(v.includes('part'))return 'Part Time Crew';if(v.includes('regular'))return 'Regular Crew';return 'Crew';};
   openModal(`<h2>＋ Request Crew</h2><p class="muted">Publish directly to the shared crew request system.</p><label>Request for<select id="b77_jobmode" onchange="backstageJobMode()"><option value="standalone">Specific date</option><option value="job">Existing job</option></select></label><div id="b77_jobwrap" style="display:none"><label>Choose job<select id="b77_job">${options}</select></label></div><label>Shift title<input id="b77_title" placeholder="e.g. Festival build crew"></label><div class="create-grid"><label>Start date<input id="b77_start" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>Finish date<input id="b77_end" type="date" value="${new Date().toISOString().slice(0,10)}"></label></div><div class="create-grid"><label>Start time<input id="b77_stime" type="time" value="08:00"></label><label>Finish time<input id="b77_etime" type="time" value="17:00"></label></div><label>Distribution<select id="b77_mode" onchange="backstageInviteMode()"><option value="first_come_first_served">First come, first served</option><option value="selected">Selected (one person)</option><option value="all_selected">All selected (multiple people)</option></select></label><div id="b77_people" style="display:none"><p class="small muted">Only active linked crew accounts are shown. All eligible linked crew can be invited.</p><p id="b77_mode_hint" class="b77-mode-hint">Choose one crew member.</p><div id="b77_personlist">${list.map(x=>`<label class="b77-person-row"><input type="checkbox" name="b77_person" value="${esc(x.id)}"><span class="b77-person-name">${esc(x.user.name)}</span><span class="b77-person-role">${esc(roleLabel(x))}</span></label>`).join('')}</div></div><label>Crew required<input id="b77_count" type="number" min="1" max="500" value="1"></label><label>Notes<textarea id="b77_notes" rows="3"></textarea></label><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="backstagePublishRequest()">Publish Request</button></div>`);window.backstageInviteMode();}catch(e){toast('Could not load active crew links: '+(e.message||e));}};
  window.backstageJobMode=function(){const w=$('b77_jobwrap');if(w)w.style.display=$('b77_jobmode')?.value==='job'?'block':'none';};
@@ -75,7 +75,7 @@
  .b77-request-capacity{margin-top:10px;font-size:14px;font-weight:750}
  .b77-request-crew{margin-top:12px;width:100%}
  .b77-request-crew-heading{font-weight:850;margin-bottom:5px}
- .b77-request-crew-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--regency-border,#294237);width:100%;box-sizing:border-box}
+ .b77-request-crew-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--backstage-border,#294237);width:100%;box-sizing:border-box}
  .b77-request-crew-name{font-weight:700;min-width:0;overflow-wrap:anywhere}
  .b77-request-actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
  .b77-group{width:100%;box-sizing:border-box}
@@ -137,24 +137,7 @@
   return changed;
  };
 
- window.currentUser=function(){
-  const activeAuth=authId();
-  if(activeAuth){
-   if(resolvedAuthId===activeAuth&&resolvedProfileId){
-    const resolved=(data.users||[]).find(u=>String(u.id)===String(resolvedProfileId));
-    if(resolved){resolved.role=normalizeRole(resolved.role);return resolved;}
-   }
-   const direct=(data.users||[]).find(u=>String(u.authUserId||'')===String(activeAuth));
-   if(direct){direct.role=normalizeRole(direct.role);return direct;}
-   return null;
-  }
-  const localId=localStorage.getItem('regency_current_user');
-  const local=localId?(data.users||[]).find(u=>String(u.id)===String(localId)):null;
-  if(local)local.role=normalizeRole(local.role);
-  return local||null;
- };
- window.isSystemAdministrator=function(){return window.currentUser()?.systemAdmin===true;};
- window.isDirector=function(){return normalizeRole(window.currentUser()?.role)==='director'||window.isSystemAdministrator();};
+ window.currentUser=function(){return window.backstageBobUser()};
  window.crewUsers=function(){
   return (data.users||[]).filter(u=>!u.cloudOnly||!!u.authUserId||linkedProfileIds.has(String(u.id)));
  };
@@ -168,7 +151,7 @@
    let changed=window.applyCraigCloudIdentityMerge(data);
    try{
     const {data:links,error}=await supabaseClient.from('backstage_crew_identity_links')
-     .select('crew_profile_id').eq('org_id','regency-events').eq('is_active',true);
+     .select('crew_profile_id').eq('org_id','backstage-events').eq('is_active',true);
     if(error)throw error;
     linkedProfileIds=new Set((links||[]).map(x=>String(x.crew_profile_id)));
    }catch(error){console.warn('Backstage crew identity-link list unavailable',error);}
@@ -183,11 +166,11 @@
    if(profile){
     resolvedAuthId=activeAuth;
     resolvedProfileId=String(profile.id);
-    localStorage.setItem('regency_current_user',resolvedProfileId);
+    localStorage.setItem('backstage_current_user',resolvedProfileId);
    }else{
     resolvedAuthId=activeAuth;
     resolvedProfileId='';
-    localStorage.removeItem('regency_current_user');
+    localStorage.removeItem('backstage_current_user');
    }
    const craig=(data.users||[]).find(u=>String(u.id)===CRAIG_ID);
    if(craig&&activeAuth===CRAIG_AUTH_ID){
@@ -197,7 +180,7 @@
    }
    if(typeof normalizeDataShape==='function')normalizeDataShape();
    if(craig&&activeAuth===CRAIG_AUTH_ID&&Object.prototype.hasOwnProperty.call(craig,'cloudOnly'))delete craig.cloudOnly;
-   localStorage.removeItem('regency_current_auth_user');
+   localStorage.removeItem('backstage_current_auth_user');
    if(typeof persistMainData==='function')persistMainData();
    lastUsersKey=usersKey();
    if(changed&&typeof cloudVersion!=='undefined'&&cloudVersion&&typeof scheduleCloudPush==='function')scheduleCloudPush();
@@ -264,23 +247,7 @@
   return (typeof data!=='undefined'&&Array.isArray(data.users))
    ?data.users.find(u=>String(u.id)===String(id)):null;
  }
- window.currentUser=function(){
-  const auth=signedInAuthId();
-  if(auth){
-   if(activeAuthId===auth&&blockedAuthId===auth)return null;
-   if(activeAuthId===auth&&activeProfileId){
-    const profile=findProfile(activeProfileId);
-    if(profile){profile.role=normalizeRole(profile.role);return profile;}
-   }
-   const direct=(data.users||[]).find(u=>String(u.authUserId||'')===String(auth));
-   if(direct){direct.role=normalizeRole(direct.role);return direct;}
-   return null;
-  }
-  const id=localStorage.getItem('regency_current_user');
-  const local=id?findProfile(id):null;
-  if(local)local.role=normalizeRole(local.role);
-  return local||null;
- };
+ window.currentUser=function(){return window.backstageBobUser()};
  window.crewUsers=function(){
   return (data.users||[]).filter(u=>!u.cloudOnly||!!u.authUserId||linkedProfiles.has(String(u.id)));
  };
@@ -299,7 +266,7 @@
    try{
     const result=await supabaseClient.from('backstage_crew_identity_links')
      .select('crew_profile_id,auth_user_id')
-     .eq('org_id','regency-events').eq('is_active',true);
+     .eq('org_id','backstage-events').eq('is_active',true);
     if(result.error)throw result.error;
     links=Array.isArray(result.data)?result.data:[];
     linkedProfiles=new Set(links.map(x=>String(x.crew_profile_id)));
@@ -333,11 +300,11 @@
    activeAuthId=auth;
    blockedAuthId=ambiguous?auth:'';
    activeProfileId=profile?String(profile.id):'';
-   if(profile)localStorage.setItem('regency_current_user',activeProfileId);
-   else localStorage.removeItem('regency_current_user');
+   if(profile)localStorage.setItem('backstage_current_user',activeProfileId);
+   else localStorage.removeItem('backstage_current_user');
 
    if(typeof normalizeDataShape==='function')normalizeDataShape();
-   localStorage.removeItem('regency_current_auth_user');
+   localStorage.removeItem('backstage_current_auth_user');
    if(mergeChanged&&typeof persistMainData==='function'){
     persistMainData();
     if(typeof cloudVersion!=='undefined'&&cloudVersion&&typeof scheduleCloudPush==='function')scheduleCloudPush();
@@ -454,7 +421,7 @@
    const totalHours=rows.reduce((sum,x)=>sum+minutesForHourEntry(x),0)/60;
    const totalAmount=rows.reduce((sum,x)=>sum+wageForEntry(x),0);
    output.push({Date:'TOTAL', 'Time in':'','Time Out':'',Hours:Number(totalHours.toFixed(2)),Rate:'',Amount:Number(totalAmount.toFixed(2)),Job:''});
-   const filename=`Regency_Timesheet_${p.start}_to_${p.end}`;
+   const filename=`Backstage_Timesheet_${p.start}_to_${p.end}`;
    if(window.XLSX){
      const ws=XLSX.utils.json_to_sheet(output),wb=XLSX.utils.book_new();
      XLSX.utils.book_append_sheet(wb,ws,'Timesheet');XLSX.writeFile(wb,filename+'.xlsx');

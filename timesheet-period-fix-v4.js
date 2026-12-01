@@ -42,7 +42,7 @@
      Hours:Number((minutesForHourEntry(x)/60).toFixed(2)),
      Gross:Number(wageForEntry(x).toFixed(2)),Status:x.status||'Saved'
    }));
-   const filename='Regency_Timesheet_'+p.start+'_to_'+p.end;
+   const filename='Backstage_Timesheet_'+p.start+'_to_'+p.end;
    if(window.XLSX){
      const ws=XLSX.utils.json_to_sheet(output),wb=XLSX.utils.book_new();
      XLSX.utils.book_append_sheet(wb,ws,'Timesheet');XLSX.writeFile(wb,filename+'.xlsx');

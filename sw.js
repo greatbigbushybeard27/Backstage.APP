@@ -2,21 +2,49 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'backstage-pwa-recovery-v10';
+const CACHE_NAME = 'backstage-pwa-modular-v12';
 const CORE = [
-  './V71.77B-CREW-WORKFLOW.js',
-  './enhanced-pay-rates.js',
-  './customer-documents.js',
-  './equipment-profiles.js',
-  './equipment-qr-labels.js',
-  './regency-label-logo.svg',
-  './manifest.webmanifest',
-  './casual-induction.html',
-  './regency-banner.png',
-  './regency-banner-day.png',
-  './regency-app-logo.png',
-  './apple-touch-icon.png'
-];
+  "./index.html",
+  "./core/module-registry.js",
+  "./builder/module-loader.js",
+  "./js/legacy/00-date-format.js",
+  "./js/legacy/01-diagnostics.js",
+  "./js/legacy/03-main-application.js",
+  "./js/legacy/04-legacy-feature-layer-v51.js",
+  "./js/legacy/05-expense-claims-v56.js",
+  "./js/legacy/06-marquee-compatibility.js",
+  "./js/legacy/07-stock-ui-v58-7.js",
+  "./js/legacy/10-service-worker-registration.js",
+  "./js/legacy/12-customer-documents-legacy.js",
+  "./js/legacy/13-hire-date-range.js",
+  "./js/legacy/14-theme-and-navigation.js",
+  "./js/legacy/15-crew-calendar-v71-28.js",
+  "./js/legacy/16-crew-scheduling-v71-29.js",
+  "./js/legacy/17-crew-booking-resolver-v71-52.js",
+  "./js/legacy/18-crew-roster-v71-46.js",
+  "./js/legacy/19-crew-scheduling-guards-v71-59.js",
+  "./js/legacy/20-crew-calendar-actions-v71-48.js",
+  "./js/legacy/21-crew-management-hub-v71-57.js",
+  "./js/legacy/23-job-card-view-v62.js",
+  "./js/legacy/24-crew-roster-controls-v71-47.js",
+  "./js/legacy/25-crew-roster-controller-v71-53.js",
+  "./js/legacy/26-crew-profiles-v71-58.js",
+  "./js/legacy/27-crew-pay-security-v71-58.js",
+  "./js/legacy/29-crew-workspace.js",
+  "./js/legacy/30-icon-renderer.js",
+  "./js/legacy/31-menu-controls.js",
+  "./js/legacy/32-crew-workspace-runtime.js",
+  "./js/legacy/33-hire-and-vehicle-management.js",
+  "./js/legacy/34-customer-picker.js",
+  "./js/legacy/35-customer-picker-fix.js",
+  "./js/legacy/36-digital-hire-agreement.js",
+  "./V71.77B-CREW-WORKFLOW.js",
+  "./enhanced-pay-rates.js",
+  "./customer-documents.js",
+  "./equipment-profiles.js",
+  "./equipment-qr-labels.js",
+  "./manifest.webmanifest",
+  ];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -121,8 +149,6 @@ self.addEventListener('push', event => {
   catch (e) { try { payload.body = event.data?.text() || payload.body; } catch (_) {} }
   event.waitUntil(self.registration.showNotification(payload.title || 'Backstage', {
     body: payload.body || 'You have a new notification.',
-    icon: './regency-app-logo.png',
-    badge: './regency-app-logo.png',
     tag: payload.tag || 'backstage-' + Date.now(),
     data: { url: payload.url || './' },
     renotify: false

@@ -1,0 +1,9 @@
+{
+  "name": "Van Hire",
+  "version": 1,
+  "dependencies": [
+    "vehicles"
+  ],
+  "scripts": [],
+  "styles": []
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Vehicle Management",
+  "version": 1,
+  "dependencies": [
+    "jobs"
+  ],
+  "scripts": [],
+  "styles": []
+}

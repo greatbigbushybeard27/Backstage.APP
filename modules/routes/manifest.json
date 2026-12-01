@@ -1,0 +1,9 @@
+{
+  "name": "Route Planner",
+  "version": 1,
+  "dependencies": [
+    "jobs"
+  ],
+  "scripts": [],
+  "styles": []
+}

@@ -73,7 +73,7 @@
        output.push({Crew:u.name,Date:x.date,Work:hourWorkLabel(x),Start:s.start||'',Finish:s.finish||'',Rate:hourRateTypeLabel(s.rateType||'standard'),HourlyRate:Number(rate.toFixed(2)),Hours:Number((mins/60).toFixed(2)),Gross:Number((mins/60*rate).toFixed(2)),Status:x.status});
      });
    });
-   const filename='Regency_Timesheet_'+p.start+'_to_'+p.end;
+   const filename='Backstage_Timesheet_'+p.start+'_to_'+p.end;
    if(window.XLSX){const ws=XLSX.utils.json_to_sheet(output),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Timesheet');XLSX.writeFile(wb,filename+'.xlsx');}
    else{const csv=[Object.keys(output[0]).join(','),...output.map(r=>Object.values(r).map(v=>'"'+String(v).replaceAll('"','""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=filename+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
  };

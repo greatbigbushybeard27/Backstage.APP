@@ -1,0 +1,9 @@
+{
+  "name": "Timesheets & Pay",
+  "version": 1,
+  "dependencies": [
+    "crew"
+  ],
+  "scripts": [],
+  "styles": []
+}
