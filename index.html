@@ -1145,6 +1145,57 @@ body.light-theme .eq-page-head,body.light-theme .eq-selected-panel,body.light-th
 @media(max-width:420px){.eq-page-head{align-items:flex-start;flex-direction:column}.eq-page-head button{width:100%}.eq-section-head{flex-direction:column}.eq-stats{gap:6px}.eq-stats>div{padding:8px}.eq-stats b{font-size:17px}.eq-vehicle-main{align-items:flex-start;flex-wrap:wrap}.eq-status{margin-left:0}}
 </style>
 
+
+<style id="backstage-five-theme-system">
+:root{--bs-accent:#B87542;--bs-accent-strong:#9B5C30;--bs-accent-soft:rgba(184,117,66,.14);--bs-surface:#11100f;--bs-panel:#191817;--bs-panel-2:#211f1d;--bs-text:#f5f1eb;--bs-muted:#aaa29a;--bs-border:rgba(184,117,66,.42);--bs-shadow:0 8px 24px rgba(0,0,0,.22)}
+body[data-bs-palette="silver"]{--bs-accent:#AEB7C2;--bs-accent-strong:#7D8997;--bs-accent-soft:rgba(174,183,194,.16);--bs-border:rgba(174,183,194,.42)}
+body[data-bs-palette="gold"]{--bs-accent:#C6A04A;--bs-accent-strong:#96732B;--bs-accent-soft:rgba(198,160,74,.15);--bs-border:rgba(198,160,74,.42)}
+body[data-bs-palette="blue"]{--bs-accent:#4D83C7;--bs-accent-strong:#315F9B;--bs-accent-soft:rgba(77,131,199,.16);--bs-border:rgba(77,131,199,.42)}
+body[data-bs-palette="red"]{--bs-accent:#B84A4A;--bs-accent-strong:#8E3434;--bs-accent-soft:rgba(184,74,74,.16);--bs-border:rgba(184,74,74,.42)}
+body.light-theme{--bs-surface:#f4f1ec;--bs-panel:#fffdfa;--bs-panel-2:#eee9e2;--bs-text:#171411;--bs-muted:#716960;--bs-shadow:0 5px 18px rgba(38,28,18,.08)}
+body{background:var(--bs-surface)!important;color:var(--bs-text)!important;--backstage-green:var(--bs-accent)!important;--backstage-green-dark:var(--bs-accent-strong)!important;--backstage-border:var(--bs-border)!important;--backstage-text:var(--bs-text)!important;--backstage-muted:var(--bs-muted)!important;--backstage-panel:var(--bs-panel)!important;--backstage-panel-2:var(--bs-panel-2)!important}
+body header{background:var(--bs-panel)!important;color:var(--bs-text)!important;border-bottom:2px solid var(--bs-accent)!important}
+body .card,body .job-summary,body .create-card,body .vm-info-card,body .vm-vehicle{border-color:var(--bs-border)!important}
+body .card,body .job-summary,body .create-card{background:var(--bs-panel)!important;color:var(--bs-text)!important;box-shadow:var(--bs-shadow)!important}
+body button:not(.secondary):not(.tf-compact):not(.tf-track){background:var(--bs-accent)!important;border-color:var(--bs-accent)!important;color:#fff!important}
+body button:not(.secondary):hover{background:var(--bs-accent-strong)!important}
+body button.secondary{background:var(--bs-panel-2)!important;border-color:var(--bs-border)!important;color:var(--bs-text)!important}
+body .pwa-nav{background:var(--bs-panel)!important;border-top:2px solid var(--bs-accent)!important}
+body .pwa-nav button{background:transparent!important;color:var(--bs-muted)!important;border-color:transparent!important}
+body .pwa-nav button.active{background:var(--bs-accent-soft)!important;color:var(--bs-accent)!important}
+body #backstageMenuDrawer{background:var(--bs-panel)!important;color:var(--bs-text)!important;border-right:1px solid var(--bs-border)!important}
+body .menu-drawer-link{color:var(--bs-text)!important}
+body .menu-drawer-link.active,body .menu-drawer-link:hover{background:var(--bs-accent-soft)!important;border-color:var(--bs-border)!important;color:var(--bs-accent)!important}
+body .menu-drawer-link.active .menu-icon,body .menu-drawer-link:hover .menu-icon{color:var(--bs-accent)!important;filter:none!important}
+body .status-dot{background:var(--bs-accent)!important}
+body input:focus,body select:focus,body textarea:focus{outline:2px solid color-mix(in srgb,var(--bs-accent) 30%,transparent)!important;border-color:var(--bs-accent)!important}
+body.light-theme input,body.light-theme select,body.light-theme textarea{background:#fffdfa!important;color:#171411!important;border-color:#d8d0c6!important}
+body.light-theme .calendar-grid,body.light-theme .calendar-day{background:#fffdfa!important;color:#171411!important}
+body.light-theme .calendar-weekday{background:var(--bs-panel-2)!important;color:#171411!important}
+body.light-theme .menu-drawer-head{border-bottom-color:var(--bs-border)!important}
+#settings .bs-settings-wrap{max-width:1050px;margin:0 auto}
+#settings .bs-settings-head{margin:4px 0 18px}
+#settings .bs-settings-head h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px}
+#settings .bs-settings-head p{color:var(--bs-muted);margin:0}
+#settings .bs-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#settings .bs-theme-card{background:var(--bs-panel);border:1px solid var(--bs-border);border-radius:5px;overflow:hidden;min-width:0}
+#settings .bs-theme-card.selected{outline:2px solid var(--bs-accent);outline-offset:2px}
+#settings .bs-theme-preview{height:106px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;background:#11100f;color:#f7f4ef}
+#settings .bs-theme-preview.light{background:#f4f1ec;color:#171411}
+#settings .bs-theme-preview-bar{display:flex;align-items:center;justify-content:space-between;font-weight:800;letter-spacing:1px}
+#settings .bs-theme-preview-accent{height:5px;width:100%;background:var(--preview-accent);border-radius:2px}
+#settings .bs-theme-preview-panels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#settings .bs-theme-preview-panels span{height:25px;border:1px solid var(--preview-accent);border-radius:3px;background:rgba(255,255,255,.06)}
+#settings .bs-theme-info{padding:13px}
+#settings .bs-theme-info h3{margin:0 0 4px;font-size:17px}
+#settings .bs-theme-info p{margin:0 0 12px;color:var(--bs-muted);font-size:12px}
+#settings .bs-theme-info button{width:100%}
+#settings .bs-settings-section{margin:18px 0;padding:16px;background:var(--bs-panel);border:1px solid var(--bs-border);border-radius:5px}
+#settings .bs-mode-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#settings .bs-mode-row p{margin:4px 0 0;color:var(--bs-muted);font-size:13px}
+#settings .bs-mode-row button{width:auto;min-width:125px}
+@media(max-width:600px){#settings .bs-theme-grid{grid-template-columns:1fr}#settings .bs-theme-preview{height:92px}#settings .bs-mode-row{align-items:flex-start;flex-direction:column}#settings .bs-mode-row button{width:100%}}
+</style>
 </head>
 <body>
 <header><div class="app-header-inner"><div class="app-header-wordmark">BACKSTAGE</div><button type="button" id="headerSearchButton" class="header-search-button" aria-label="Scan QR code" title="Scan QR code" onclick="scanHeaderQR()">▦</button><div class="header-userbar"><div class="header-statuses"><button type="button" id="headerCrewButton" class="header-status header-crew-status" aria-label="Open My Profile" title="Open My Profile" onclick="event.preventDefault();event.stopPropagation();openCrewProfile()"><span class="header-status-icon" id="headerCrewIcon">🧔</span><div><small>CREW</small><strong id="headerUser">Bob</strong></div></button><button type="button" class="header-wind-status" title="Open Guernsey wind forecast" aria-label="Open Guernsey wind forecast" onclick="showPage('windForecast')"><span id="headerWindDot" class="wind-dot"></span><div><small>WIND</small><strong id="headerWind">-- / --</strong></div></button></div></div></div></div></header>
@@ -1164,6 +1215,8 @@ body.light-theme .eq-page-head,body.light-theme .eq-selected-panel,body.light-th
  <button class="menu-drawer-link" data-page="reportsData" onclick="menuShowPage('reportsData')"><span class="menu-icon">📊</span>Reports &amp; Data</button>
  <button class="menu-drawer-link" data-page="vehicleMaintenance" onclick="menuShowPage('vehicleMaintenance')"><span class="menu-icon">🔧</span>Vehicle Maintenance</button>
  <button class="menu-drawer-link" data-page="customers" onclick="menuShowPage('customers')"><span class="menu-icon customer-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.3-6 7.5-6s6.7 2 7.5 6"/></svg></span>Customer Directory</button>
+ <div class="menu-drawer-label">PREFERENCES</div>
+ <button class="menu-drawer-link" data-page="settings" onclick="menuShowPage('settings')"><span class="menu-icon">⚙️</span>Settings</button>
  <div class="menu-drawer-label">DASHBOARD TOOLS</div>
  <div class="card dashboard-weather-card" style="margin:8px 0;padding:12px"><div class="section-head"><div><b>🌬️ Guernsey Weather</b><div id="weatherUpdated" class="small">Loading…</div></div></div><div id="dashboardWeather"><div class="weather-loading">Loading live weather…</div></div></div>
  <div class="card dashboard-activity-card" style="margin:8px 0;padding:12px"><div class="section-head"><b>📋 Recent Activity</b><button class="secondary" onclick="menuShowPage('activity')">Open</button></div><div id="dashboardActivityList"></div></div>
@@ -1194,6 +1247,7 @@ body.light-theme .eq-page-head,body.light-theme .eq-selected-panel,body.light-th
 <div class="card"><h2>Scan equipment</h2><div id="reader"></div><p class="muted">Allow camera access, then scan an equipment QR code or an existing QR/barcode linked to equipment.</p><button class="secondary" onclick="stopScan();showPage('dashboard')">Close scanner</button></div>
 </section>
 <section id="staffCalendar" class="hidden"></section>
+<section id="settings" class="hidden"></section>
 </main>
 
 <nav class="pwa-nav" aria-label="Main navigation">
@@ -1612,5 +1666,6 @@ body:not(.light-theme) .fleet-booking-bar.off-island span { background-color: #d
 
 
 
+<script src="./js/legacy/40-theme-settings.js"></script>
 </body>
 </html>

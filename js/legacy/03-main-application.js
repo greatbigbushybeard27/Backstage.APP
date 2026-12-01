@@ -673,7 +673,7 @@ function showPage(page){
  const navPage=(page==='jobs'?'events':page);
  document.querySelectorAll('.pwa-nav [data-nav-page]').forEach(btn=>{const active=btn.dataset.navPage===navPage;btn.classList.toggle('active',active);if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
  if(typeof syncBackstageMenuActive==='function')syncBackstageMenuActive(page);
- ['dashboard','create','equipment','vehicles','events','jobs','portaloo','marquee','activity','notifications','windForecast','hours','crewManagement','appTutorials','crewEdit','scanner','hireVehicles','expenseClaims','reportsData','vehicleMaintenance','customers'].forEach(id=>{
+ ['dashboard','create','equipment','vehicles','events','jobs','portaloo','marquee','activity','notifications','windForecast','hours','crewManagement','appTutorials','crewEdit','scanner','hireVehicles','expenseClaims','reportsData','vehicleMaintenance','customers','settings'].forEach(id=>{
    const el=document.getElementById(id);
    if(el)el.classList.toggle('hidden',id!==page);
  });
@@ -692,6 +692,7 @@ function showPage(page){
      if(maintenanceEl)maintenanceEl.innerHTML='<div class="card"><h2>🔧 Vehicle Maintenance</h2><p>Vehicle Maintenance could not load its records.</p><p class="muted">Diagnostic: '+String(maintenanceError&&maintenanceError.message||maintenanceError||'Unknown error').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p class="muted">Your cloud connection is separate; no vehicle or job records have been changed by this error.</p><button class="secondary" onclick="renderVehicleMaintenance()">Try again</button></div>';
    }
  }
+ if(page==='settings'&&typeof renderBackstageSettings==='function')renderBackstageSettings();
  if(page==='windForecast')loadWindForecast();
  window.scrollTo({top:0,behavior:'smooth'});
 }
