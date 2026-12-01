@@ -1946,5 +1946,29 @@ nav.pwa-nav.bs-bottom-nav button.active{background:color-mix(in srgb,var(--bs-ac
 #equipment .eq-category.active{border-color:var(--bs-accent,#c88755)!important;box-shadow:inset 3px 0 var(--bs-accent,#c88755)!important}
 #equipment .eq-category:focus-visible{outline:2px solid var(--bs-accent,#c88755)!important;outline-offset:2px}
 </style>
+
+<style id="backstage-equipment-copper-icons-v7">
+/* Legacy inventory category tiles use different markup from the newer .eq-category cards.
+   Recolour every decorative icon inside the Equipment page, regardless of its wrapper. */
+#equipment button svg,
+#equipment button svg *,
+#equipment button i,
+#equipment button .icon,
+#equipment button .icon *,
+#equipment button .bs-icon,
+#equipment button .bs-icon *,
+#equipment .equipment-category-buttons svg,
+#equipment .equipment-category-buttons svg *,
+#equipment .equipment-category-buttons i,
+#equipment .equipment-category-buttons .icon,
+#equipment .equipment-category-buttons .icon *,
+#equipment .equipment-category-buttons .bs-icon,
+#equipment .equipment-category-buttons .bs-icon *{
+  color:var(--bs-accent,#c88755)!important;
+  stroke:var(--bs-accent,#c88755)!important;
+  fill:none!important;
+}
+#equipment button svg{color:var(--bs-accent,#c88755)!important}
+</style>
 </body>
 </html>
