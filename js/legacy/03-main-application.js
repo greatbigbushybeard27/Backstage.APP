@@ -75,6 +75,28 @@ function isLoginRequired(){return false}
 function loggedIn(){return true}
 function requireLogin(){return true}
 
+function cleanupPortalooEventMirrors(){
+  if(!Array.isArray(data.events)||!Array.isArray(data.portalooJobs)||!data.portalooJobs.length)return;
+  const portalooById=new Set(data.portalooJobs.map(j=>String(j.id)));
+  const portalooKeys=new Set(data.portalooJobs.map(j=>`${String(j.name||'').trim().toLowerCase()}|${String(j.startDate||j.date||'')}`));
+  data.events=data.events.filter(e=>{
+    if(e?.legacyType==='portaloo')return false;
+    if(e?.legacyId && portalooById.has(String(e.legacyId)))return false;
+    const key=`${String(e?.name||'').trim().toLowerCase()}|${String(e?.date||'')}`;
+    if(!portalooKeys.has(key))return true;
+    const sections=e?.sections||{};
+    const avItems=Array.isArray(sections.av)?sections.av.length:0;
+    const marqueeItems=Array.isArray(sections.marquee)?sections.marquee.length:0;
+    const powerItems=Array.isArray(sections.power)?sections.power.length:0;
+    const furnitureItems=Array.isArray(sections.furniture)?sections.furniture.length:0;
+    const portalooItems=Array.isArray(sections.portaloo)?sections.portaloo.length:0;
+    const linkedAv=(e?.avJobId&&data.jobs||[]).some(j=>j.id===e.avJobId);
+    // A legacy Portaloo mirror has no AV/other build content and matches the Portaloo hire name/date.
+    return avItems>0 || marqueeItems>0 || powerItems>0 || furnitureItems>0 || linkedAv || portalooItems===0;
+  });
+}
+
+
 function normalizeDataShape(){
  data=data||{};data.items=data.items||[];data.jobs=data.jobs||[];data.history=data.history||[];data.users=data.users||[];data.vans=data.vans||[];data.portalooJobs=data.portalooJobs||[];data.portalooEquipment=data.portalooEquipment||[];data.furnitureProps=data.furnitureProps||[];data.powerEquipment=data.powerEquipment||[];data.paChillersEquipment=data.paChillersEquipment||[];data.marqueeEquipment=data.marqueeEquipment||[];data.settings=data.settings||{};data.marqueeJobs=data.marqueeJobs||[];data.events=data.events||[];data.tasks=data.tasks||[];data.hours=data.hours||[];data.expenseClaims=Array.isArray(data.expenseClaims)?data.expenseClaims:[];data.vehicleMaintenance=Array.isArray(data.vehicleMaintenance)?data.vehicleMaintenance:[];data.vehicleDefects=Array.isArray(data.vehicleDefects)?data.vehicleDefects:[];cleanupPortalooEventMirrors();data.users.forEach(u=>{u.role=normalizeRole(u.role);delete u.loginEnabled;delete u.pinHash;delete u.authUserId;delete u.cloudOnly;});data.settings.showClosedEventJobs=data.settings.showClosedEventJobs!==false;data.settings.showClosedPortalooJobs=data.settings.showClosedPortalooJobs!==false;data.settings.showClosedHireVehicleBookings=data.settings.showClosedHireVehicleBookings!==false;normalizeStockInventory();data.events.forEach(ensureEventShape);
 }
