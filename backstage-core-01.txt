@@ -1349,9 +1349,7 @@ data.items=data.items||[];data.jobs=data.jobs||[];data.history=data.history||[];
 const SUPABASE_URL='';
 const SUPABASE_PUBLISHABLE_KEY='';
 const backstage_ORG_ID='backstage-events';
-const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
- auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
+const supabaseClient=null;
 let cloudSession=null, cloudSyncTimer=null, cloudApplying=false, cloudChannel=null;
 let cloudDirty=false, cloudSyncState='idle', cloudLastError='', cloudVersion=null, cloudConflict=false, cloudPushInFlight=false, cloudMutationVersion=0;
 function cloudIsReady(){return !!(supabaseClient&&cloudSession)}
@@ -1539,14 +1537,7 @@ async function ensureCloudCrew(){
  normalizeDataShape();
  localStorage.removeItem('backstage_current_auth_user');persistMainData();
 }
-function cloudAuthModal(){
- if(cloudSession){
-   const stateText=cloudSyncState==='error'?`<div id="cloudSyncError" class="small" style="color:#ff6b6b;margin-top:8px">Cloud error: ${esc(cloudLastError)}</div>`:'';
-   const html='<div class="cloud-modal-head"><div><h2 style="margin:0">☁️ Backstage Cloud</h2><div class="cloud-modal-status"><span class="cloud-dot connected"></span>Connected</div></div><span id="cloudSyncState" class="badge">'+(cloudSyncState==='syncing'?'Syncing…':cloudSyncState==='error'?'Sync error':cloudSyncState==='synced'?'Synced':'Ready')+'</span></div><p class="muted">Shared company data and Health & Safety files sync automatically between logged-in devices.</p><div class="cloud-account">Signed in securely. Automatic sync is active when this device is online.</div><div class="cloud-sync-panel"><div><b>Last sync</b><div class="small">'+esc(cloudLastSyncText())+'</div></div><div class="actions"><button onclick="cloudSyncNow()">☁️ Sync Now</button><button class="secondary" onclick="cloudDownloadFromCloud()">⬇️ Download From Cloud</button></div><p class="small muted">Normal changes sync automatically. Whole-company device uploads are disabled to protect the shared server data.</p>'+stateText+'</div><div class="actions"><button class="secondary" onclick="cloudLogout();closeModal()">Log out</button></div>';
-   openModal(html);return;
- }
- openModal('<div class="cloud-modal-head"><div><h2 style="margin:0">☁️ Backstage Cloud</h2><div class="cloud-modal-status"><span class="cloud-dot offline"></span>Not connected</div></div></div><p class="muted">Sign in to sync backstage company data between devices.</p><label>Email</label><input id="cloud_email" type="email" autocomplete="email" placeholder="crew@backstageevents.gg"><label>Password</label><input id="cloud_password" type="password" autocomplete="current-password" placeholder="Password"><div class="actions"><button onclick="cloudSignIn()">Log in</button><button class="secondary" onclick="cloudSignUp()">Create account</button></div><div id="cloud_auth_msg" class="small" style="margin-top:10px"></div>');
-}
+function cloudAuthModal(){return false;}
 async function cloudSignIn(){
  const email=v('cloud_email'),password=v('cloud_password'),m=document.getElementById('cloud_auth_msg');
  const buttons=document.querySelectorAll('#modal button');
