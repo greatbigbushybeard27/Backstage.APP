@@ -31,7 +31,7 @@ window.staffCalendarToday=function(){rosterDate=new Date();rosterDate.setHours(1
 window.staffCalMove=function(n){shiftRoster(n);};
 window.renderStaffCalendar=function(){
  const host=document.getElementById('staffCalendar'),u=typeof currentUser==='function'?currentUser():null;if(!host)return;
- if(!u){host.innerHTML='<div class="card">Please log in to view the Crew Calendar.</div>';return;}
+ if(!u){host.innerHTML='<div class="card">No crew profile is available on this device.</div>';return;}
  const isMgr=typeof window.isDirector==='function'&&window.isDirector();
  const filter=window._v746StaffFilter||'All Staff';
  const people=allUsers().filter(p=>filter==='All Staff'||(typeof staffType==='function'?staffType(p):p.staffType)===filter);

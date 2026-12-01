@@ -1,4 +1,4 @@
-/* V71.58: Director-managed full crew profiles, using existing crew, wage, document and H&S records. */
+/* V71.58: Director-managed full crew profiles, using existing crew, wage, document and crew records. */
 (function(){'use strict';
  const safe=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const director=()=>typeof isDirector==='function'&&isDirector();

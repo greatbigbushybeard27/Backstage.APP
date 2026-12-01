@@ -8,7 +8,7 @@
  let month=new Date();month.setDate(1);
  window.renderStaffCalendar=function(){
   const host=document.getElementById('staffCalendar'),u=me();if(!host)return;
-  if(!u){host.innerHTML='<div class="card"><h2>Crew Calendar</h2><p>Please log in.</p></div>';return}
+  if(!u){host.innerHTML='<div class="card"><h2>Crew Calendar</h2><p>No crew profile is available on this device.</p></div>';return}
   const users=(data.users||[]).filter(x=>x&&x.id),target=manager()?(users.find(x=>String(x.id)===String(window._scUser||u.id))||u):u,type=target.staffType||'Full-time';
   const first=new Date(month.getFullYear(),month.getMonth(),1),offset=(first.getDay()+6)%7,count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),ym=key(month).slice(0,7);
   const entries=rows().filter(x=>String(x.userId)===String(target.id)&&x.startDate<=ym+'-31'&&x.endDate>=ym+'-01'),map={};

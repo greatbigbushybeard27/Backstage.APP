@@ -121,7 +121,7 @@ window.staffCalMove=function(n){shift(n);};
 window.setStaffCalendarFilter=function(v){window._v753StaffFilter=v;window.renderStaffCalendar();};
 window.renderStaffCalendar=function(){
  const host=document.getElementById('staffCalendar'),me=current();if(!host)return;
- if(!me){host.innerHTML='<div class="card">Please log in to view the crew calendar.</div>';return;}
+ if(!me){host.innerHTML='<div class="card">No crew profile is available on this device.</div>';return;}
  const manager=isDirector(),filter=window._v753StaffFilter||'All Staff';
  let staff=people();
  if(filter!=='All Staff')staff=staff.filter(p=>employment(p)===filter);

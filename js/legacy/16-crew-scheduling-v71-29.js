@@ -94,7 +94,7 @@ function staffType(u){
 window.setStaffCalendarView=function(v){if(['day','week','month'].includes(v)){staffCalendarView=v;renderStaffCalendar()}};
 window.setStaffCalendarFilter=function(v){staffCalendarFilter=v;renderStaffCalendar()};
 window.renderStaffCalendar=function(){
- const host=document.getElementById('staffCalendar');if(!host)return;const u=me();if(!u){host.innerHTML='<div class="card">Please log in to view the Crew Calendar.</div>';return}
+ const host=document.getElementById('staffCalendar');if(!host)return;const u=me();if(!u){host.innerHTML='<div class="card">No crew profile is available on this device.</div>';return}
  const isMgr=manager(),requests=arr('staffRequests').filter(r=>r.status!=='Closed');
  const users=(data.users||[]).filter(x=>x&&x.id&&String(x.name||'').trim().toLowerCase()!=='backstage crew').filter(x=>staffCalendarFilter==='All Staff'||staffType(x)===staffCalendarFilter);
  const visible=isMgr?users:users.filter(x=>String(x.id)===String(u.id));

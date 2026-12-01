@@ -2,7 +2,7 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'backstage-pwa-modular-v12';
+const CACHE_NAME = 'backstage-pwa-modular-v18';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
@@ -15,7 +15,8 @@ const CORE = [
   "./js/legacy/06-marquee-compatibility.js",
   "./js/legacy/07-stock-ui-v58-7.js",
   "./js/legacy/10-service-worker-registration.js",
-  "./js/legacy/12-customer-documents-legacy.js",
+
+
   "./js/legacy/13-hire-date-range.js",
   "./js/legacy/14-theme-and-navigation.js",
   "./js/legacy/15-crew-calendar-v71-28.js",
@@ -25,6 +26,7 @@ const CORE = [
   "./js/legacy/19-crew-scheduling-guards-v71-59.js",
   "./js/legacy/20-crew-calendar-actions-v71-48.js",
   "./js/legacy/21-crew-management-hub-v71-57.js",
+
   "./js/legacy/23-job-card-view-v62.js",
   "./js/legacy/24-crew-roster-controls-v71-47.js",
   "./js/legacy/25-crew-roster-controller-v71-53.js",
@@ -37,10 +39,7 @@ const CORE = [
   "./js/legacy/33-hire-and-vehicle-management.js",
   "./js/legacy/34-customer-picker.js",
   "./js/legacy/35-customer-picker-fix.js",
-  "./js/legacy/36-digital-hire-agreement.js",
-  "./V71.77B-CREW-WORKFLOW.js",
   "./enhanced-pay-rates.js",
-  "./customer-documents.js",
   "./equipment-profiles.js",
   "./equipment-qr-labels.js",
   "./manifest.webmanifest",
@@ -74,9 +73,6 @@ function addBackstageScripts(html) {
   }
   if (!html.includes('equipment-qr-labels.js')) {
     scripts.push('<script src="./equipment-qr-labels.js"></script>');
-  }
-  if (!html.includes('customer-documents.js')) {
-    scripts.push('<script src="./customer-documents.js"></script>');
   }
   if (!html.includes('enhanced-pay-rates.js')) {
     scripts.push('<script src="./enhanced-pay-rates.js?v=71.80"></script>');

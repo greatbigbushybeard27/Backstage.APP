@@ -1,6 +1,6 @@
 (function(){
  'use strict';
- const state={view:'hub',filter:'All Crew',search:'',selectedId:null,tab:'profile',privateDocs:[],privateDocsUserId:null,docsLoading:false,privateDocsLoaded:false,privateDocsError:''};
+ const state={view:'hub',filter:'All Crew',search:'',selectedId:null,tab:'profile',};
  const safe=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const users=()=>((data.users||[]).filter(u=>u&&u.id&&String(u.name||'').trim().toLowerCase()!=='backstage crew').slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))));
  const director=()=>typeof isDirector==='function'&&isDirector();
@@ -24,7 +24,6 @@
     <div class="v757-section-label">Crew records</div>
     <div class="bv165-hub-grid">
      <div class="create-card"><div class="create-icon">👥</div><h3>Crew Profiles</h3><p>One directory for All Crew, Regular Crew and Part Time Crew.</p><button onclick="openCrewProfilesBV165()">Open Crew Profiles</button></div>
-     <div class="create-card"><div class="create-icon">🦺</div><h3>Part Time Inductions</h3><p>Review induction submissions, acknowledgements and induction links.</p><button onclick="openCasualCrewManagement()">Open Part Time Inductions</button></div>
      <div class="create-card"><div class="create-icon">⏱️</div><h3>Crew Hours</h3><p>Review timesheets, approve hours and export records.</p><button onclick="openAdminHours()">Open Crew Hours</button></div>
     </div>
     <div class="v757-section-label">Requests and staffing</div>
@@ -39,14 +38,11 @@
  function profileSummaryRows(rows){return rows.map(([k,v])=>{const shown=k==='Date of birth'?crewDisplayDateBV195(v):v;return `<div class="bv165-info-row"><span>${safe(k)}</span><b>${safe(shown||'Not recorded')}</b></div>`;}).join('');}
  function renderProfileTab(u){
    const p=u.personnel||{},type=typeOf(u),roles=Array.isArray(u.crewRoles)?u.crewRoles:[],quals=Array.isArray(u.crewQualifications)?u.crewQualifications:[];
-   const ack=u.hsTrainingAcknowledgements||{},ackCount=Object.keys(ack).length;
-   const expiry=state.privateDocs.filter(d=>d.expiry_date).map(d=>{const days=Math.ceil((new Date(d.expiry_date+'T23:59:59').getTime()-Date.now())/86400000);return {name:d.document_name,date:d.expiry_date,days};}).filter(x=>x.days<=30).sort((a,b)=>a.days-b.days);
    return `<div class="bv165-info-grid">
     <section class="bv165-info-card"><h3>♙ Personal Details</h3><div class="bv165-info-rows">${profileSummaryRows([['Phone',p.phone||u.phone],['Email',p.email||u.email],['Date of birth',p.dateOfBirth],['Emergency contact',p.emergencyContact],['Emergency phone',p.emergencyPhone]])}</div></section>
     <section class="bv165-info-card"><h3>▣ Employment</h3><div class="bv165-info-rows">${profileSummaryRows([['Employment type',type],['Role',roleOf(u)],['Start date',p.startDate],['Status',p.status||'Active']])}<div class="bv165-info-row"><span>Change type</span><select aria-label="Employment type" onchange="setCrewEmploymentType('${safe(u.id)}',this.value)"><option value="Regular Crew" ${type==='Regular Crew'?'selected':''}>Regular Crew</option><option value="Part Time Crew" ${type==='Part Time Crew'?'selected':''}>Part Time Crew</option></select></div></div></section>
     <section class="bv165-info-card"><h3>🧰 Roles &amp; Skills</h3><div class="bv165-chip-list">${roles.concat(quals).map(x=>`<span class="bv165-chip">${safe(x)}</span>`).join('')||'<span class="muted small">No roles or qualifications recorded yet.</span>'}</div></section>
-    <section class="bv165-info-card"><h3>🦺 Health &amp; Safety</h3><div class="bv165-info-rows">${profileSummaryRows([['Acknowledgements',String(ackCount)],['Employment status',p.status||'Active']])}</div></section>
-   </div>${expiry.length?`<div class="bv165-expiry"><b>⚠ Expiry alerts</b>${expiry.map(x=>`<div class="bv165-info-row"><span>${safe(x.name)}</span><b>${x.days<0?'Expired':`Expires ${safe(x.date)}`}</b></div>`).join('')}</div>`:''}
+   </div>
    <div class="bv165-form-actions"><button onclick="openDirectorCrewProfileV758('${safe(u.id)}')">Edit Profile</button></div>`;
  }
  function renderQualificationsTab(u){
@@ -69,14 +65,8 @@
  }
  function renderDocsTab(u){
    const docs=typeof ensureV51==='function'?ensureV51().documents.filter(d=>String(d.userId)===String(u.id)):[];
-   const local=docs.map(d=>`<div class="bv165-doc-row"><div><b>${safe(d.name)}</b><div class="small muted">${safe(d.type||'Document')} · ${d.createdAt?safe(new Date(d.createdAt).toLocaleDateString('en-GB')):''}</div></div><button class="secondary" onclick="viewV51File('${safe(d.id)}')">View</button></div>`).join('');
-   const privateRows=state.privateDocsUserId!==String(u.id)?'<p class="muted small">Loading private compliance records…</p>':state.docsLoading?'<p class="muted small">Loading private compliance records…</p>':state.privateDocsError?`<p class="muted small">Could not load private compliance records: ${safe(state.privateDocsError)}</p>`:state.privateDocs.length?state.privateDocs.map(d=>`<div class="bv165-doc-row"><div><b>${safe(d.document_name)}</b><div class="small muted">${safe(d.document_type)} · Expiry ${safe(d.expiry_date||'Not recorded')}</div></div><button class="secondary" onclick="openRegularCrewDoc('${safe(d.id)}')">View</button></div>`).join(''):'<p class="muted small">No private compliance records uploaded.</p>';
-   return `<section class="bv165-info-card"><h3>📁 Documents &amp; Certificates</h3><div class="bv165-content">
-    <div class="bv165-form-grid"><label>Document type<select id="bv165-doc-type"><option>Driving licence</option><option>Qualification / certificate</option><option>First aid</option><option>Risk assessment / H&amp;S</option><option>Insurance</option><option>General document</option></select></label><label>Document name<input id="bv165-doc-name" maxlength="180" placeholder="e.g. IPAF certificate"></label><label>Expiry date (optional)<input lang="en-GB" id="bv165-doc-expiry" type="date"></label><label>File (PDF, JPG, PNG, WEBP, DOC or DOCX, max 20 MB)<input id="bv165-doc-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"></label></div>
-    <div class="bv165-form-actions"><button onclick="uploadCrewDocBV165('${safe(u.id)}')">Upload Document</button></div>
-    <h4 style="margin:18px 0 6px">Private compliance records</h4>${privateRows||'<p class="muted small">No private records uploaded.</p>'}
-    <h4 style="margin:18px 0 6px">Profile documents</h4>${local||'<p class="muted small">No profile documents uploaded.</p>'}
-   </div></section>`;
+   const rows=docs.map(d=>`<div class="bv165-doc-row"><div><b>${safe(d.name)}</b><div class="small muted">${safe(d.type||'Document')} · ${d.createdAt?safe(new Date(d.createdAt).toLocaleDateString('en-GB')):''}</div></div><button class="secondary" onclick="viewV51File('${safe(d.id)}')">View</button></div>`).join('');
+   return `<section class="bv165-info-card"><h3>📁 Documents &amp; Certificates</h3><div class="bv165-content">${rows||'<p class="muted small">No documents stored for this crew member yet. The standalone Documents module will be added during the next migration stage.</p>'}</div></section>`;
  }
  function renderWorkspace(){
    const el=document.getElementById('crewManagement');if(!el)return;
@@ -98,23 +88,13 @@
     </div>
     <div class="bv165-layout"><aside class="bv165-panel bv165-team-panel"><div class="bv165-panel-head"><span>Team Members</span><span class="bv165-count">${filtered.length} shown</span></div><div class="bv165-team-list">${list||'<div class="bv165-empty">No crew members found.</div>'}</div></aside>
      <section class="bv165-panel bv165-profile">${header}</section></div></div>`;
-   if(u&&state.tab==='documents'&&state.privateDocsUserId!==String(u.id))loadPrivateDocs(u.id);
+
  }
- async function loadPrivateDocs(id){
-   state.privateDocsUserId=String(id);state.privateDocs=[];state.docsLoading=true;state.privateDocsLoaded=false;state.privateDocsError='';
-   renderWorkspace();
-   try{
-     if(typeof supabaseClient==='undefined'||!supabaseClient)throw new Error('Cloud connection unavailable');
-     const {data:rows,error}=await supabaseClient.from('backstage_crew_documents').select('*').eq('crew_user_id',String(id)).order('uploaded_at',{ascending:false}).limit(200);
-     if(error)throw error;state.privateDocs=rows||[];
-   }catch(e){console.warn('Crew profile private documents unavailable:',e);state.privateDocs=[];state.privateDocsError=e?.message||String(e);}
-   state.docsLoading=false;state.privateDocsLoaded=true;
-   if(state.view==='profiles'&&state.tab==='documents'&&String(current()?.id)===String(id))renderWorkspace();
- }
- window.openCrewProfilesBV165=function(id){if(!director())return alert('Director access required.');state.view='profiles';state.filter='All Crew';state.search='';state.selectedId=id||users()[0]?.id||null;state.tab='profile';state.privateDocsUserId=null;state.privateDocs=[];showPage('crewManagement');};
+
+ window.openCrewProfilesBV165=function(id){if(!director())return alert('Director access required.');state.view='profiles';state.filter='All Crew';state.search='';state.selectedId=id||users()[0]?.id||null;state.tab='profile';showPage('crewManagement');};
  window.openCrewProfilesV747=window.openCrewProfilesBV165;
  window.openRegularCrewRecords=async function(){return window.openCrewProfilesBV165();};
- window.selectCrewProfileBV165=function(id){state.selectedId=id;state.tab='profile';state.privateDocsUserId=null;state.privateDocs=[];renderWorkspace();};
+ window.selectCrewProfileBV165=function(id){state.selectedId=id;state.tab='profile';renderWorkspace();};
  window.setCrewProfileTabBV165=function(tab){if(!['profile','documents','qualifications','pay','notes'].includes(tab))return;state.tab=tab;renderWorkspace();};
  window.setCrewProfileFilterBV165=function(filter){state.filter=filter;renderWorkspace();};
  window.searchCrewProfilesBV165=function(value){state.search=String(value||'');const pos=state.search.length;renderWorkspace();const input=document.getElementById('bv165-search');if(input){input.focus();try{input.setSelectionRange(pos,pos)}catch(e){}}};
@@ -135,24 +115,7 @@
    if(typeof persist==='function')persist();else if(typeof save==='function')save();
    renderWorkspace();alert('Crew notes saved.');
  };
- window.uploadCrewDocBV165=async function(id){
-   if(!director())return alert('Director access required.');
-   const u=users().find(x=>String(x.id)===String(id));if(!u)return;
-   const file=document.getElementById('bv165-doc-file')?.files?.[0],name=(document.getElementById('bv165-doc-name')?.value||'').trim(),type=document.getElementById('bv165-doc-type')?.value||'General document',expiry=document.getElementById('bv165-doc-expiry')?.value||null;
-   if(!file||!name)return alert('Enter a document name and choose a file.');
-   if(file.size>20*1024*1024)return alert('The file must be 20 MB or smaller.');
-   try{
-     const path=`backstage-events/${u.id}/${crypto.randomUUID()}.${(file.name.split('.').pop()||'file').toLowerCase()}`;
-     const {error:upError}=await supabaseClient.storage.from('backstage-crew-docs').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
-     if(upError)throw upError;
-     const {data:auth}=await supabaseClient.auth.getUser();
-     const {error:upd}=await supabaseClient.from('backstage_crew_documents').update({is_latest:false}).eq('crew_user_id',String(u.id)).eq('document_type',type).eq('is_latest',true);
-     if(upd)throw upd;
-     const {error:ins}=await supabaseClient.from('backstage_crew_documents').insert({crew_user_id:String(u.id),crew_name:u.name,document_type:type,document_name:name,storage_path:path,expiry_date:expiry,uploaded_by:auth.user.id,is_latest:true});
-     if(ins)throw ins;
-     state.privateDocsUserId=null;await loadPrivateDocs(id);alert('Document uploaded securely. Previous versions are retained.');
-   }catch(e){alert('Document upload failed: '+(e.message||e));}
- };
+
  const oldRender=window.renderCrewManagementPage;
  window.renderCrewManagementPage=function(){
    if(state.view==='profiles')renderWorkspace();

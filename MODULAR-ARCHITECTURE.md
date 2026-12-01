@@ -31,3 +31,14 @@ The current Jobs, Crew and other features still have shared dependencies in the 
 6. Optional modules such as Van Hire, Portaloo Management, Route Planner and Marquee Builder.
 
 A module being switched off must hide its navigation and UI without deleting its saved data. Dependencies are declared in the module manifests.
+
+## Clean foundation pass
+
+- Removed the Health & Safety document/video register, induction references and associated navigation.
+- Removed the old Supabase-backed crew-document register from the active app.
+- Removed obsolete script references and updated the service-worker cache version.
+- The application remains a local-only legacy-compatible build; independent module migration is still future work.
+
+- Backstage now uses its own `backstage_app_data_v1` browser storage key, so it does not reuse the Regency app's local inventory or records.
+- The foundation has no active sign-in, Supabase or cloud-sync connection.
+- Portaloo units start with generic Unit 1 / Unit 2 / Unit 3 labels and no preloaded model inventory.

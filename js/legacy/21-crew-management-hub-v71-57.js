@@ -22,7 +22,7 @@
   el.innerHTML=`<div class="card"><div class="section-head"><div><h2 style="margin:0">👥 Crew Management</h2><div class="muted">Your crew tools, grouped into clear work areas.</div></div></div>
    <div class="v757-section-label">Quick access</div><div class="v757-tiles">
     <div class="v757-tile"><div class="v757-icon">⏱️</div><h3>Crew Hours</h3><p>Review timesheets, approve hours and export records.</p><button ${director?'':'disabled'} onclick="openAdminHours()">Open Crew Hours</button></div>
-    <div class="v757-tile"><div class="v757-icon">🧑‍🤝‍🧑</div><h3>Manage Crew</h3><p>Open the crew workspace for records, requests, inductions and access settings.</p><button ${director?'':'disabled'} onclick="openCrewManagementHub()">Open Manage Crew</button></div>
+    <div class="v757-tile"><div class="v757-icon">🧑‍🤝‍🧑</div><h3>Manage Crew</h3><p>Open the crew workspace for records, requests and availability.</p><button ${director?'':'disabled'} onclick="openCrewManagementHub()">Open Manage Crew</button></div>
    </div>${director?'':'<p class="small muted" style="margin-top:12px">Some crew administration tools require Director access.</p>'}</div>`;
  };
  window.openCrewManagementHub=function(){
@@ -30,7 +30,6 @@
   openModal(`<div class="section-head"><div><h2 style="margin:0">👷 Manage Crew</h2><p class="muted" style="margin:5px 0 0">Choose a focused area. Each tool keeps its existing records and controls.</p></div></div>
    <div class="v757-section-label">Crew records</div><div class="v757-hub-tiles">
     <div class="v757-hub-tile"><h3>👥 Crew Profiles</h3><p>Personnel profiles, employment details, pay rates, documents and Health &amp; Safety compliance.</p><button onclick="closeModal();openCrewProfilesV747()">Open Crew Profiles</button></div>
-    <div class="v757-hub-tile"><h3>🦺 Casual Crew</h3><p>Induction submissions, acknowledgements and shareable induction link.</p><button onclick="closeModal();openCasualCrewManagement()">Open Casual Crew</button></div>
    </div>
    <div class="v757-section-label">Requests and staffing</div><div class="v757-hub-tiles">
     <div class="v757-hub-tile"><h3>📣 Request Crew</h3><p>Publish a dated shift or request crew for an existing job.</p><button onclick="closeModal();staffRequestForm()">＋ Request Crew</button></div>

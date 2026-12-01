@@ -15,7 +15,6 @@
         <div class="v757-section-label">Crew records</div>
         <div class="create-grid">
                <div class="create-card"><div class="create-icon">📁</div><h3>Regular Crew Profiles</h3><p>Manage crew details, documents, qualifications and expiry dates.</p><button onclick="openRegularCrewRecords()">Open Crew Profiles</button></div>
-          <div class="create-card"><div class="create-icon">🦺</div><h3>Part Time Crew</h3><p>Manage casual crew inductions, acknowledgements and induction links.</p><button onclick="openCasualCrewManagement()">Open Part Time Crew</button></div>
           <div class="create-card"><div class="create-icon">⏱️</div><h3>Crew Hours</h3><p>Review timesheets, approve hours and export records.</p><button onclick="openAdminHours()">Open Crew Hours</button></div>
         </div>
         <div class="v757-section-label">Requests and staffing</div>

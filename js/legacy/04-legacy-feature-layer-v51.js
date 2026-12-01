@@ -5,7 +5,7 @@ const V51_KEY='backstage_v51_features';
 function uid(p){return (typeof makeId==='function'?makeId(p):p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2));}
 function escV(s){return typeof esc==='function'?esc(String(s??'')):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-function persist(){try{if(typeof save==='function')save();else localStorage.setItem('avtracker_v1',JSON.stringify(data));return true}catch(e){console.error('V51 save',e);return false}}
+function persist(){try{if(typeof save==='function')save();else localStorage.setItem('backstage_app_data_v1',JSON.stringify(data));return true}catch(e){console.error('V51 save',e);return false}}
 function me(){return typeof currentUser==='function'?currentUser():null}
 function fileSize(n){if(!n)return '';const u=['B','KB','MB','GB'];let i=0,x=n;while(x>=1024&&i<3){x/=1024;i++}return x.toFixed(i?1:0)+' '+u[i]}
 /* Local hire files live in IndexedDB, not localStorage. Base64 video/photo data
@@ -17,38 +17,23 @@ async function getV51LocalFile(id){const db=await openV51FileDB();return new Pro
 async function removeV51LocalFile(id){try{const db=await openV51FileDB();await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){console.warn('Local file cleanup',e)}}
 async function uploadV51File(file,folder,ownerId){
  if(!file)return null;
- const rec={id:uid('file'),name:file.name,type:file.type||'application/octet-stream',size:file.size,createdAt:new Date().toISOString(),ownerId:ownerId||me()?.id||null,folder};
- if(typeof cloudIsReady==='function'&&cloudIsReady()&&typeof supabaseClient!=='undefined'){
-   const org=(typeof REGENCY_ORG_ID!=='undefined'?REGENCY_ORG_ID:'backstage');
-   const cloudPath=org+'/v51/'+folder+'/'+rec.id+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-   const {error}=await supabaseClient.storage.from('backstage-hs').upload(cloudPath,file,{upsert:true,contentType:rec.type});
-   if(error){console.error(error);alert('Upload failed: '+error.message);return null}
-   rec.cloudPath=cloudPath; rec.cloudOnly=true;
- }else{
-   try{await putV51LocalFile(rec.id,file);rec.localStored=true;}
-   catch(e){console.error(e);alert('Could not save this file on this device. Check available storage and try again.');return null}
- }
- return rec;
+ const rec={id:uid('file'),name:file.name,type:file.type||'application/octet-stream',size:file.size,createdAt:new Date().toISOString(),ownerId:ownerId||me()?.id||null,folder,localStored:true};
+ try{await putV51LocalFile(rec.id,file);return rec;}catch(e){console.error(e);alert('Could not save this file on this device. Check available storage and try again.');return null}
 }
 async function fileLink(rec){
  if(!rec)return null;
- if(rec.localData)return rec.localData; // backwards compatibility with older saved records
+ if(rec.localData)return rec.localData;
  if(rec.localStored){try{const blob=await getV51LocalFile(rec.id);return blob?URL.createObjectURL(blob):null}catch(e){console.error(e);return null}}
- if(rec.cloudPath&&typeof cloudIsReady==='function'&&cloudIsReady()&&typeof supabaseClient!=='undefined'){
-   const {data:d,error}=await supabaseClient.storage.from('backstage-hs').createSignedUrl(rec.cloudPath,3600);if(!error)return d?.signedUrl||null;
- }
  return null;
 }
-async function deleteV51File(rec){
- if(rec?.cloudPath&&typeof cloudIsReady==='function'&&cloudIsReady()&&typeof supabaseClient!=='undefined')try{await supabaseClient.storage.from('backstage-hs').remove([rec.cloudPath])}catch(e){}
-}
+async function deleteV51File(rec){if(rec?.localStored)await removeV51LocalFile(rec.id)}
 
 /* ---------- My Documents ---------- */
 const docTypes=[['certificate','📜','Certificates'],['right_to_work','🪪','Right to work'],['driving_licence','🚗','Driving licence'],['qualification','🎓','Qualifications'],['other','📁','Other documents']];
 window.openMyDocuments=async function(){
  const u=me();if(!u)return typeof showLoginOverlay==='function'?showLoginOverlay():null;
  ensureV51();
- openModal('<div id="v51DocumentsModal"><div class="section-head"><div><h2 style="margin:0">📁 My Documents</h2><div class="muted">Your personal crew documents. Cloud files are private to the Backstage app.</div></div><button class="secondary" onclick="closeModal();openCrewProfile()">← Profile</button></div><div id="v51DocList">Loading…</div></div>');
+ openModal('<div id="v51DocumentsModal"><div class="section-head"><div><h2 style="margin:0">📁 My Documents</h2><div class="muted">Your personal crew documents are stored on this device.</div></div><button class="secondary" onclick="closeModal();openCrewProfile()">← Profile</button></div><div id="v51DocList">Loading…</div></div>');
  await renderMyDocuments();
 }
 window.renderMyDocuments=async function(){
@@ -196,7 +181,7 @@ window.takeHireLicencePhoto=async function(id){
  try{const rec=await uploadV51File(file,'hire-licence',id);if(!rec)throw new Error('The licence photo could not be saved. Please check the connection and try again.');const state=ensureV51();if(!state.vehicleFiles.some(f=>String(f.id)===String(rec.id)))state.vehicleFiles.push(rec);const booking=state.hireVehicles.find(x=>String(x.id)===String(id));if(!booking)throw new Error('Hire booking not found after upload.');booking.licenceFileId=rec.id;booking.licenceCapturedAt=new Date().toISOString();booking.updatedAt=booking.licenceCapturedAt;if(persist()===false)throw new Error('The licence photo uploaded but the booking record could not be saved. Please retry.');window.closeHireLicenceCamera();renderHireVehicles();alert('Driving licence photo saved to this hire booking.')}
  catch(e){console.error('Hire licence capture failed',e);alert(e?.message||'Could not save the driving licence photo.');if(btn){btn.disabled=false;btn.textContent='Retake photo'}}
 };
-window.openHireAgreementActions=function(id){const booking=ensureV51().hireVehicles.find(x=>String(x.id)===String(id));if(!booking)return;openModal(`<div class="section-head"><div><h2 style="margin:0">Rental Agreement</h2><div class="small muted">${escV(booking.vehicleName||'Vehicle')} · ${escV(booking.registration||'')} · ${escV(booking.customer||'Customer')}</div></div><button class="secondary" onclick="closeModal()">Close</button></div><div class="card" style="margin:12px 0"><b>Digital signing setup is the next stage.</b><p class="small muted">This booking card is ready for the signing workflow. The secure customer link, signature capture and automatic Supabase PDF storage still need to be connected before agreements can be sent or signed here.</p><div class="small">Agreement status: <b>${escV(booking.rentalAgreementStatus||'Not started')}</b></div></div><div class="hire-agreement-choice"><button class="hire-action-camera" type="button" onclick="hireAgreementSetupNotice()">✍ Sign on this device</button><button class="hire-action-agreement" type="button" onclick="hireAgreementSetupNotice()">✉ Send private signing link</button></div>`)};
+window.openHireAgreementActions=function(id){const booking=ensureV51().hireVehicles.find(x=>String(x.id)===String(id));if(!booking)return;openModal(`<div class="section-head"><div><h2 style="margin:0">Rental Agreement</h2><div class="small muted">${escV(booking.vehicleName||'Vehicle')} · ${escV(booking.registration||'')} · ${escV(booking.customer||'Customer')}</div></div><button class="secondary" onclick="closeModal()">Close</button></div><div class="card" style="margin:12px 0"><b>Digital signing setup is the next stage.</b><p class="small muted">This booking card is ready for the signing workflow. The secure customer link, signature capture and document signing is not enabled in this local foundation build.</p><div class="small">Agreement status: <b>${escV(booking.rentalAgreementStatus||'Not started')}</b></div></div><div class="hire-agreement-choice"><button class="hire-action-camera" type="button" onclick="hireAgreementSetupNotice()">✍ Sign on this device</button><button class="hire-action-agreement" type="button" onclick="hireAgreementSetupNotice()">✉ Send private signing link</button></div>`)};
 window.hireAgreementSetupNotice=function(){alert('The digital rental agreement signing service has not been connected yet. This will be enabled in the dedicated agreement-template and secure-signing development stage. No link has been sent and no signature has been recorded.')};
 
 window.saveHireVehicle=async function(id){
