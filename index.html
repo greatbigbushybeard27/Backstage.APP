@@ -1857,5 +1857,21 @@ nav.pwa-nav.bs-bottom-nav button.active{background:color-mix(in srgb,var(--bs-ac
 #dashboard .calendar-grid-redesign,.calendar-grid-redesign{background:#101010!important;border-color:var(--bs-line)!important}
 #dashboard .calendar-weekday-redesign,.calendar-weekday-redesign{background:#171717!important;color:#c6bdb5!important;border-color:#302720!important}
 </style>
+
+<style id="backstage-copper-detail-overrides-v4">
+/* Replace leftover legacy mint/green accent details, without recolouring status badges. */
+#equipment .equipment-category-buttons button,
+#equipment .equipment-category-buttons button svg,
+#equipment .equipment-category-buttons button i,
+#equipment .equipment-category-buttons button .icon{color:var(--bs-accent)!important;stroke:var(--bs-accent)!important}
+#equipment .equipment-category-buttons button svg *,
+#equipment .equipment-category-buttons button .icon *{stroke:var(--bs-accent)!important;fill:none}
+#events .section-head .actions button[aria-pressed="true"],
+#events .section-head .actions button[aria-pressed="true"] svg,
+#events .section-head .actions button[aria-pressed="true"] svg *{color:var(--bs-accent)!important;stroke:var(--bs-accent)!important}
+#equipment input[type="checkbox"],#equipment input[type="radio"],
+#events input[type="checkbox"],#events input[type="radio"]{accent-color:var(--bs-accent)!important}
+#equipment button:focus-visible,#events button:focus-visible{outline:2px solid var(--bs-accent)!important;outline-offset:2px}
+</style>
 </body>
 </html>
