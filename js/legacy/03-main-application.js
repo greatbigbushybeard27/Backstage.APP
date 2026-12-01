@@ -49,7 +49,7 @@ function ensureNotifications(){data.notifications=Array.isArray(data.notificatio
 function notificationKey(key){ensureNotifications();return data.notifications.some(n=>n.key===key);}
 function addNotification(type,title,message,key,opts={}){ensureNotifications();if(notificationKey(key))return false;data.notifications.unshift({id:makeId('note'),key,type,title,message,at:new Date().toISOString(),read:false});data.notifications=data.notifications.slice(0,200);save();if(opts.phone&&'Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body:message,tag:key})}catch(e){}}return true;}
 function unreadNotificationCount(){ensureNotifications();ensureTasks();return data.notifications.filter(n=>!n.read&&!/^wind-/i.test(String(n.key||''))&&!/wind warning|wind alert|gusts? up to/i.test(String(n.title||'')+' '+String(n.message||''))).length+data.tasks.filter(t=>t.status!=='Complete').length;}
-function renderNotificationBadge(){const b=document.getElementById('navNotificationBadge');if(!b)return;const n=unreadNotificationCount();b.textContent=n>99?'99+':n;b.classList.toggle('hidden',n===0);}
+function renderNotificationBadge(){const headerBadge=document.getElementById('bsHeaderNotificationBadge');const unread=ensureNotifications().filter(n=>!n.read&&!/^wind-/i.test(String(n.key||''))).length+ensureTasks().filter(t=>t.status!=='Complete').length;if(headerBadge){headerBadge.textContent=unread>99?'99+':unread;headerBadge.classList.toggle('hidden',unread===0);}const b=document.getElementById('navNotificationBadge');if(!b)return;const n=unreadNotificationCount();b.textContent=n>99?'99+':n;b.classList.toggle('hidden',n===0);}
 try{data=JSON.parse(localStorage.getItem(KEY)||'{"items":[],"jobs":[],"history":[],"users":[],"vans":[],"hours":[]}')}catch(e){data={items:[],jobs:[],history:[],users:[],vans:[],hours:[]}}
 data.hours=Array.isArray(data.hours)?data.hours:[];data.tasks=Array.isArray(data.tasks)?data.tasks:[];
 (data.users||[]).forEach(u=>{u.holidayAllowance=Math.max(0,Math.floor(Number(u.holidayAllowance)||0));u.holidayAllowanceYear=Number(u.holidayAllowanceYear)||new Date().getFullYear();u.avatarColor=u.avatarColor||'#5a341d';u.avatar=u.avatar||{skin:'#f1c7a5',hairStyle:'short',hairColor:u.avatarColor,beardStyle:'full',beardColor:u.avatarColor,extra:'none'};u.avatar.skin=u.avatar.skin||'#f1c7a5';u.avatar.hairStyle=u.avatar.hairStyle||'short';u.avatar.hairColor=u.avatar.hairColor||u.avatarColor;u.avatar.beardStyle=u.avatar.beardStyle||'full';u.avatar.beardColor=u.avatar.beardColor||u.avatar.hairColor;u.avatar.extra=u.avatar.extra||'none';});
@@ -696,6 +696,25 @@ function showPage(page){
  if(page==='windForecast')loadWindForecast();
  window.scrollTo({top:0,behavior:'smooth'});
 }
+
+function ensureTasks(){if(!Array.isArray(data.tasks))data.tasks=[];return data.tasks;}
+function addOffJobTask(){
+ ensureTasks();
+ openModal('<h2>＋ Add task</h2><label>Task title</label><input id="offTaskTitle" maxlength="120" placeholder="What needs doing?"><label>Details</label><textarea id="offTaskDetails" rows="3" placeholder="Optional notes"></textarea><label>Due date</label><input id="offTaskDue" type="date"><div class="actions"><button onclick="saveOffJobTask()">Save task</button><button class="secondary" onclick="closeModal()">Cancel</button></div>');
+}
+function saveOffJobTask(){
+ const title=document.getElementById('offTaskTitle')?.value.trim();if(!title){alert('Enter a task title.');return;}
+ ensureTasks();data.tasks.unshift({id:makeId('task'),title,details:document.getElementById('offTaskDetails')?.value.trim()||'',due:document.getElementById('offTaskDue')?.value||'',status:'Open',createdAt:new Date().toISOString()});
+ save();closeModal();renderNotifications();renderNotificationBadge();
+}
+function completeOffJobTask(id){
+ ensureTasks();const t=data.tasks.find(x=>String(x.id)===String(id));if(!t)return;
+ if(t.status==='Complete'){t.status='Open';delete t.completedAt;}else{t.status='Complete';t.completedAt=new Date().toISOString();}
+ save();renderNotifications();renderNotificationBadge();
+}
+function deleteOffJobTask(id){if(!requireTaskDelete())return;ensureTasks();data.tasks=data.tasks.filter(x=>String(x.id)!==String(id));save();renderNotifications();renderNotificationBadge();}
+function markNotificationsRead(){ensureNotifications();data.notifications.forEach(n=>n.read=true);save();renderNotifications();renderNotificationBadge();}
+
 function renderNotifications(){const el=document.getElementById('notifications');if(!el)return;ensureNotifications();ensureTasks();const arr=data.notifications.filter(n=>!/^wind-/i.test(String(n.key||''))&&!/wind warning|wind alert|gusts? up to/i.test(String(n.title||'')+' '+String(n.message||'')));const tasks=data.tasks;const openTasks=tasks.filter(t=>t.status!=='Complete');const doneTasks=tasks.filter(t=>t.status==='Complete');el.innerHTML=`<div class="card"><div class="section-head"><div><h2 style="margin:0">🔔 Notification Centre</h2><div class="muted">Alerts, reminders and off-job tasks.</div></div><div class="notification-toolbar"><button onclick="addOffJobTask()">＋ Task</button><button class="secondary" onclick="markNotificationsRead()">Mark as read</button></div></div><div class="small" style="margin:8px 0">Phone notifications require permission. Wind alerts are shown on the Wind page.</div></div><div class="card"><div class="section-head"><div><h3 style="margin:0">📋 Off-Job Tasks</h3><div class="muted">Warehouse and general crew jobs that aren't linked to an event.</div></div></div><div class="task-list">${openTasks.map(t=>`<div class="task-card"><div class="task-head"><input class="task-check" type="checkbox" onchange="completeOffJobTask('${t.id}')"><div style="flex:1"><div class="task-title">${esc(t.title)}</div>${t.details?`<div style="margin-top:5px">${esc(t.details)}</div>`:''}<div class="task-meta">${t.due?`Due ${new Date(t.due+'T12:00:00').toLocaleDateString('en-GB')} • `:''}Added ${new Date(t.createdAt).toLocaleString('en-GB')}</div></div><div class="task-actions">${canDeleteJobs()?`<button class="danger" onclick="deleteOffJobTask('${t.id}')">Delete</button>`:''}</div></div></div>`).join('')||'<div class="empty">No open off-job tasks.</div>'}</div>${doneTasks.length?`<details style="margin-top:12px"><summary>Completed tasks (${doneTasks.length})</summary><div class="task-list">${doneTasks.map(t=>`<div class="task-card done"><div class="task-head"><input class="task-check" type="checkbox" checked onchange="completeOffJobTask('${t.id}')"><div style="flex:1"><div class="task-title">${esc(t.title)}</div>${t.details?`<div style="margin-top:5px">${esc(t.details)}</div>`:''}<div class="task-meta">Completed ${t.completedAt?new Date(t.completedAt).toLocaleString('en-GB'):''}</div></div><div class="task-actions">${canDeleteJobs()?`<button class="danger" onclick="deleteOffJobTask('${t.id}')">Delete</button>`:''}</div></div></div>`).join('')}</div></details>`:''}</div><div class="card"><div class="section-head"><div><h3 style="margin:0">🔔 Notifications</h3><div class="muted">Portaloo servicing and general reminders.</div></div></div>${arr.length?arr.map(n=>`<div class="card notification-card ${n.type==='alert'?'alert':n.type==='warning'?'warning':''}" style="opacity:${n.read?'.72':'1'}"><div class="row"><div><b>${esc(n.title)}</b><div style="margin-top:5px">${esc(n.message)}</div><div class="notification-time">${new Date(n.at).toLocaleString('en-GB')}</div></div>${n.read?'':'<span class="badge">NEW</span>'}</div></div>`).join(''):'<div class="notification-empty">No notifications yet.</div>'}</div>`;renderNotificationBadge();}
 
 function render(){data.hours=Array.isArray(data.hours)?data.hours:[];
@@ -723,7 +742,42 @@ function ensureWageSettings(u){if(!u)return;u.wageSettings=u.wageSettings||{};co
 
 function renderDash(){
  const d=document.getElementById('dashboard');if(!d)return;
- d.innerHTML=`<div class="card dashboard-calendar-card"><div id="dashboardCalendar"></div></div>`;
+ const events=Array.isArray(data.events)?data.events:[];
+ const vans=Array.isArray(data.vans)?data.vans:[];
+ const items=Array.isArray(data.items)?data.items:[];
+ const tasks=Array.isArray(data.tasks)?data.tasks:[];
+ const todayKey=new Date().toISOString().slice(0,10);
+ const todayEvents=events.filter(x=>String(x.date||x.startDate||'').slice(0,10)===todayKey&&x.status!=='Closed');
+ const vehicleHire=vans.filter(x=>x.isHired||x.status==='On Hire'||x.hireStatus==='On Hire').length;
+ const equipmentOut=items.filter(x=>/out|on job|hired|deployed/i.test(String(x.status||''))).reduce((n,x)=>n+(Number(x.totalQty)||1),0);
+ const overdue=tasks.filter(x=>x.status!=='Complete'&&x.due&&String(x.due)<todayKey).length+events.filter(x=>/overdue/i.test(String(x.status||''))).length;
+ const openTasks=tasks.filter(x=>x.status!=='Complete').length;
+ const icon=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
+ const feature=(label,page,svg)=>'<button class="bs-feature" onclick="showPage(\''+page+'\')">'+icon(svg)+'<span>'+label+'</span></button>';
+ const jobRows=events.filter(x=>x.status!=='Closed').slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).slice(0,3);
+ const jobHtml=jobRows.map(j=>{const state=String(j.status||'Booked'),cls=/overdue/i.test(state)?'overdue':/setup/i.test(state)?'setup':'';const date=j.date||j.startDate||'';return '<button class="bs-today-job" onclick="showPage(\'events\')"><span><strong>'+esc(j.name||'Untitled job')+'</strong><small>'+esc(j.location||j.venue||'Location not set')+(date?' · '+esc(date):'')+'</small></span><span class="bs-job-state '+cls+'">'+esc(state)+'</span></button>'}).join('');
+ const dateText=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ d.innerHTML='<div class="bs-dashboard">'+
+ '<div class="bs-welcome"><div><h1>Good '+(new Date().getHours()<12?'Morning':new Date().getHours()<18?'Afternoon':'Evening')+', '+esc((currentUser()?.name||'Team').split(/\s+/)[0])+'</h1><p>Here\'s what\'s happening today.</p></div><div class="bs-welcome-date">'+dateText+'</div></div>'+
+ '<div class="bs-kpis">'+
+ '<div class="bs-kpi">'+icon('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/>')+'<strong>'+todayEvents.length+'</strong><span>Events</span></div>'+
+ '<div class="bs-kpi">'+icon('<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>')+'<strong>'+vehicleHire+'</strong><span>Vehicle Hire</span></div>'+
+ '<div class="bs-kpi">'+icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5V3h10v2M8 9h8m-8 4h8m-8 4h5"/>')+'<strong>'+equipmentOut+'</strong><span>Equipment Out</span></div>'+
+ '<div class="bs-kpi overdue">'+icon('<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 3h.01"/>')+'<strong>'+overdue+'</strong><span>Overdue</span></div>'+
+ '</div>'+
+ '<div class="bs-feature-grid">'+
+ feature('Jobs','events','<path d="M3 20 12 4l9 16H3Z"/><path d="M7 20 12 12l5 8M12 4v8"/>')+
+ feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5V3h10v2M8 9h8m-8 4h8"/>')+
+ feature('Vehicles','vehicles','<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>')+
+ feature('Portaloos','portaloo','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 4h8m-8 4h5M9 21v-3m6 3v-3"/>')+
+ feature('Hire','hireVehicles','<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>')+
+ feature('Crew','crewManagement','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6m0-9a3 3 0 1 0 0-6m1 9c3 0 5 2 5 5"/>')+
+ feature('Tasks','notifications','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2m-7 6 2 2 4-4m-6 8h8"/>')+
+ feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>')+
+ '</div>'+
+ '<section><div class="bs-section-head"><h2>Today\'s Jobs</h2><button class="bs-text-link" onclick="showPage(\'events\')">View All →</button></div><div class="bs-today-list">'+(jobHtml||'<div class="bs-empty-note">No jobs scheduled for today.</div>')+'</div></section>'+
+ '<div id="dashboardCalendar"></div><div id="dashboardWeather" class="bs-dashboard-weather-hidden"></div><div id="weatherUpdated" class="bs-dashboard-weather-hidden"></div><div id="dashboardActivityList" class="bs-dashboard-weather-hidden"></div>'+
+ '</div>';
  renderDashboardCalendar();renderDashboardActivity();loadDashboardWeather();updateGoogleSyncUI();
 }
 
