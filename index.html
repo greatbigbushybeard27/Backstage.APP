@@ -1106,7 +1106,46 @@ body.light-theme .task-card .task-meta {color:#586b60!important;-webkit-text-fil
 .hire-event-card .event-card-actions>button{background:#172b22!important;border:1px solid #294638!important;color:var(--text,#e8f2ec)!important;box-shadow:0 2px 5px rgba(0,0,0,.12)}
 .hire-event-card .event-card-actions>button:active{background:#20392d!important}
 .hire-event-card .event-card-actions .hire-action-icon{width:21px;height:21px;flex:0 0 21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-</style><style>.local-only-status{color:#d6a04b!important}</style></head>
+</style><style>.local-only-status{color:#d6a04b!important}</style>
+<style id="backstage-professional-ui-v1">
+:root{--backstage-green:#c28a2c;--backstage-green-dark:#94651c;--backstage-green-soft:#3b3020;--backstage-black:#111827;--backstage-black-2:#18212d;--backstage-panel:#1d2734;--backstage-panel-2:#263343;--backstage-text:#f4f6f8;--backstage-muted:#aab5c2;--backstage-border:#394656;--backstage-accent:#d2a04b;--backstage-radius:8px}
+html,body{background:#111827!important;color:#f4f6f8!important}
+header{background:#111827!important;border-bottom:3px solid #c28a2c!important}
+button{background:#344255!important;border:1px solid #526174!important;border-radius:7px!important;box-shadow:none!important;color:#f8fafc!important}
+button:hover{background:#415168!important}
+button.secondary,.eq-quiet{background:#202c3a!important;border:1px solid #455366!important;color:#e7edf4!important}
+button.danger,.eq-danger{background:#8d3030!important;border:1px solid #a84949!important;color:#fff!important}
+.card,.job-summary,.manage-card,.portaloo-card,.job-doc,.detail-stat,.stage-box,.multi-list,.job-assignment>div{border-radius:8px!important;box-shadow:none!important}
+input,select,textarea{border-radius:7px!important}
+.pwa-nav{border-top:2px solid #c28a2c!important}
+body.light-theme,body.light-theme main,body.light-theme .app-header-inner,body.light-theme #app{background:#f1f4f7!important;color:#17212e!important}
+body.light-theme header{background:#fff!important;color:#17212e!important;border-bottom:3px solid #c28a2c!important}
+body.light-theme .header-userbar{background:#edf1f5!important;color:#17212e!important;border-color:#d2dae3!important}
+body.light-theme .card,body.light-theme .job-summary,body.light-theme .google-sync-card,body.light-theme .portaloo-card,body.light-theme .manage-card,body.light-theme .job-doc,body.light-theme .job-equipment-history,body.light-theme .portaloo-service,body.light-theme .portaloo-notes,body.light-theme .detail-stat,body.light-theme .stage-box,body.light-theme .multi-list,body.light-theme .job-assignment>div,body.light-theme .timesheet-day,body.light-theme .holiday-counter,body.light-theme .event-category-status-card,body.light-theme .manage-row,body.light-theme .task-card,body.light-theme .notification-card{background:#fff!important;color:#17212e!important;border:1px solid #d4dce5!important;box-shadow:0 1px 3px #17212e0a!important}
+body.light-theme h1,body.light-theme h2,body.light-theme h3,body.light-theme h4,body.light-theme .card h1,body.light-theme .card h2,body.light-theme .card h3,body.light-theme .card h4,body.light-theme .job-summary-title,body.light-theme .portaloo-title,body.light-theme .manage-row-title,body.light-theme .job-doc-name{color:#17212e!important}
+body.light-theme .muted,body.light-theme .small,body.light-theme .sub,body.light-theme p,body.light-theme .manage-row-meta,body.light-theme .manage-note,body.light-theme label{color:#5b6878!important}
+body.light-theme input,body.light-theme select,body.light-theme textarea{background:#fff!important;color:#17212e!important;border:1px solid #c8d2de!important}
+body.light-theme button{background:#344255!important;color:#fff!important;border-color:#526174!important}
+body.light-theme button.secondary,body.light-theme .eq-quiet{background:#edf1f5!important;color:#263445!important;border-color:#cbd4de!important}
+body.light-theme button.danger,body.light-theme .eq-danger{background:#9a3535!important;color:#fff!important}
+body.light-theme .pwa-nav{background:#fff!important;border-top:2px solid #c28a2c!important}
+body.light-theme .pwa-nav button{background:#f1f4f7!important;color:#4b5968!important;border:1px solid #d4dce5!important}
+body.light-theme .pwa-nav button.active{background:#e6ebf1!important;color:#17212e!important;border-color:#aeb9c6!important}
+body.light-theme .badge{background:#f4ead6!important;color:#72501c!important;border-color:#e2c995!important}
+body.light-theme .progress .step{background:#e9edf2!important;color:#526071!important}
+body.light-theme .progress .step.active{background:#344255!important;color:#fff!important}
+body.light-theme .progress .step.done{background:#e8edf3!important;color:#263445!important}
+/* Equipment and fleet screens */
+.eq-page-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 16px;background:var(--backstage-panel);border:1px solid var(--backstage-border);border-radius:8px;margin:8px 0 14px}
+.eq-page-head h1{font-size:26px;margin:3px 0}.eq-page-head p{margin:5px 0 0;color:var(--backstage-muted);font-size:13px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--backstage-accent)}
+.eq-primary{background:#344255!important;border:1px solid #65758a!important;white-space:nowrap}.eq-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.eq-category{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;min-height:72px;padding:13px!important;background:var(--backstage-panel)!important;border:1px solid var(--backstage-border)!important;border-radius:8px!important}.eq-category.active{border-color:#c28a2c!important;box-shadow:inset 3px 0 #c28a2c!important}.eq-category small{color:var(--backstage-muted);font-size:11px}
+.eq-selected-panel{background:var(--backstage-panel);border:1px solid var(--backstage-border);border-radius:8px;padding:14px;margin:12px 0}.eq-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.eq-section-head h2{margin:3px 0}.eq-section-head p{margin:4px 0;color:var(--backstage-muted);font-size:12px}.eq-head-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.eq-head-actions button{font-size:12px!important;padding:9px 10px!important}.eq-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.eq-stats>div{background:var(--backstage-panel-2);border:1px solid var(--backstage-border);border-radius:7px;padding:10px;min-width:0}.eq-stats small{display:block;font-size:9px;letter-spacing:.7px;color:var(--backstage-muted)}.eq-stats b{display:block;font-size:20px;margin-top:4px}.eq-search{width:100%;margin:5px 0 12px}.eq-item-grid{display:grid;grid-template-columns:1fr;gap:8px}.eq-empty{padding:20px;text-align:center;color:var(--backstage-muted);border:1px dashed var(--backstage-border);border-radius:8px;grid-column:1/-1}.eq-vehicle-list{display:grid;gap:10px}.eq-vehicle-card{background:var(--backstage-panel);border:1px solid var(--backstage-border);border-radius:8px;padding:13px}.eq-vehicle-main{display:flex;align-items:center;gap:12px}.eq-vehicle-main img{width:76px;height:64px;object-fit:cover;border-radius:6px}.eq-vehicle-main h3{margin:0 0 3px}.eq-vehicle-main p{margin:4px 0;color:var(--backstage-muted);font-size:12px}.eq-reg{font-size:12px;letter-spacing:.7px}.eq-status{margin-left:auto;padding:5px 8px;border:1px solid #68788a;border-radius:5px;font-size:10px;white-space:nowrap}.eq-status.unavailable{border-color:#a84949;color:#ffaaaa}.eq-alert{padding:9px;margin-top:10px;background:#4a2929;border:1px solid #854747;border-radius:6px;font-size:12px}
+body.light-theme .eq-page-head,body.light-theme .eq-selected-panel,body.light-theme .eq-vehicle-card{background:#fff!important;border-color:#d1dae4!important;color:#17212e!important}body.light-theme .eq-page-head p,body.light-theme .eq-section-head p,body.light-theme .eq-category small,body.light-theme .eq-vehicle-main p{color:#5b6878!important}body.light-theme .eq-category{background:#fff!important;border-color:#d1dae4!important;color:#17212e!important}body.light-theme .eq-category.active{border-color:#c28a2c!important}body.light-theme .eq-stats>div{background:#f5f7fa!important;border-color:#d6dee7!important;color:#17212e!important}body.light-theme .eq-empty{border-color:#cbd5df!important;color:#5b6878!important}body.light-theme .eq-status{color:#334155!important}
+@media(max-width:420px){.eq-page-head{align-items:flex-start;flex-direction:column}.eq-page-head button{width:100%}.eq-section-head{flex-direction:column}.eq-stats{gap:6px}.eq-stats>div{padding:8px}.eq-stats b{font-size:17px}.eq-vehicle-main{align-items:flex-start;flex-wrap:wrap}.eq-status{margin-left:0}}
+</style>
+
+</head>
 <body>
 <header><div class="app-header-inner"><div class="app-header-wordmark">BACKSTAGE</div><button type="button" id="headerSearchButton" class="header-search-button" aria-label="Scan QR code" title="Scan QR code" onclick="scanHeaderQR()">▦</button><div class="header-userbar"><div class="header-statuses"><button type="button" id="headerCrewButton" class="header-status header-crew-status" aria-label="Open My Profile" title="Open My Profile" onclick="event.preventDefault();event.stopPropagation();openCrewProfile()"><span class="header-status-icon" id="headerCrewIcon">🧔</span><div><small>CREW</small><strong id="headerUser">Bob</strong></div></button><button type="button" class="header-wind-status" title="Open Guernsey wind forecast" aria-label="Open Guernsey wind forecast" onclick="showPage('windForecast')"><span id="headerWindDot" class="wind-dot"></span><div><small>WIND</small><strong id="headerWind">-- / --</strong></div></button></div></div></div></div></header>
 <button id="backstageMenuButton" type="button" aria-label="Open menu" title="Open menu" onclick="toggleBackstageMenu()"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg></button>
@@ -1114,7 +1153,8 @@ body.light-theme .task-card .task-meta {color:#586b60!important;-webkit-text-fil
 <aside id="backstageMenuDrawer" aria-label="Main navigation" aria-hidden="true">
  <div class="menu-drawer-head"><div><strong>Backstage</strong><small>Event Management</small></div><button class="menu-drawer-close secondary" onclick="closeBackstageMenu()" aria-label="Close menu">×</button></div>
  <div class="menu-drawer-label">MANAGEMENT</div>
- <button class="menu-drawer-link" data-page="equipment" onclick="menuShowPage('equipment')"><span class="menu-icon">📦</span>Equipment &amp; Vehicles</button>
+ <button class="menu-drawer-link" data-page="equipment" onclick="menuShowPage('equipment')"><span class="menu-icon">📦</span>Equipment</button>
+ <button class="menu-drawer-link" data-page="vehicles" onclick="menuShowPage('vehicles')"><span class="menu-icon">🚐</span>Vehicles</button>
  <button class="menu-drawer-link" data-page="crewManagement" onclick="menuShowPage('crewManagement')"><span class="menu-icon">👥</span>Crew Management <span aria-hidden="true" class="menu-lock-icon" aria-label="Director access required" style="margin-left:auto">🔒</span></button>
  <button class="menu-drawer-link" data-page="staffCalendar" onclick="menuShowPage('staffCalendar')"><span class="menu-icon">📅</span>Crew Calendar</button>
  <button class="menu-drawer-link" data-page="appTutorials" onclick="menuShowPage('appTutorials')"><span class="menu-icon">🎬</span>App Tutorials</button>
@@ -1133,6 +1173,7 @@ body.light-theme .task-card .task-meta {color:#586b60!important;-webkit-text-fil
 <section id="dashboard"></section>
 <section id="create" class="hidden"></section>
 <section id="equipment" class="hidden"></section>
+<section id="vehicles" class="hidden"></section>
 <section id="events" class="hidden"></section>
 <section id="jobs" class="hidden"></section>
 <section id="portaloo" class="hidden"></section>
