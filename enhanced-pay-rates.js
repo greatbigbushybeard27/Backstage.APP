@@ -40,7 +40,7 @@
  };
  function rateRows(u){
   return settings(u).enhancedRates.map(function(r){
-   return '<div class="bwr-rate-row" data-rate-id="'+escHtml(r.id)+'" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.65fr) auto;gap:7px;align-items:center;margin:8px 0;padding:9px;border:1px solid var(--regency-border,#ccc);border-radius:10px"><label style="font-size:12px">Rate name<input class="bwr-rate-name" value="'+escHtml(r.name)+'" maxlength="50" style="margin:4px 0"></label><label style="font-size:12px">£ / hour<input class="bwr-rate-value" type="number" min="0" step="0.01" value="'+Number(r.rate).toFixed(2)+'" style="margin:4px 0"></label><label style="font-size:11px;display:flex;gap:5px;align-items:center"><input class="bwr-rate-active" type="checkbox" '+(r.active?'checked':'')+' style="width:18px;height:18px;margin:0"> Active</label></div>';
+   return '<div class="bwr-rate-row" data-rate-id="'+escHtml(r.id)+'" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.65fr) auto;gap:7px;align-items:center;margin:8px 0;padding:9px;border:1px solid var(--backstage-border,#ccc);border-radius:10px"><label style="font-size:12px">Rate name<input class="bwr-rate-name" value="'+escHtml(r.name)+'" maxlength="50" style="margin:4px 0"></label><label style="font-size:12px">£ / hour<input class="bwr-rate-value" type="number" min="0" step="0.01" value="'+Number(r.rate).toFixed(2)+'" style="margin:4px 0"></label><label style="font-size:11px;display:flex;gap:5px;align-items:center"><input class="bwr-rate-active" type="checkbox" '+(r.active?'checked':'')+' style="width:18px;height:18px;margin:0"> Active</label></div>';
   }).join('');
  }
  function rateEditor(u){
@@ -51,7 +51,7 @@
   const ids=[].slice.call(host.querySelectorAll('.bwr-rate-row')).map(function(x){return Number((x.dataset.rateId||'').replace('enhanced',''))||0});
   let n=Math.max(2,...ids)+1;while(ids.includes(n))n++;
   const id='enhanced'+n,row=document.createElement('div');row.className='bwr-rate-row';row.dataset.rateId=id;
-  row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.65fr) auto;gap:7px;align-items:center;margin:8px 0;padding:9px;border:1px solid var(--regency-border,#ccc);border-radius:10px';
+  row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.65fr) auto;gap:7px;align-items:center;margin:8px 0;padding:9px;border:1px solid var(--backstage-border,#ccc);border-radius:10px';
   row.innerHTML='<label style="font-size:12px">Rate name<input class="bwr-rate-name" value="Enhanced Rate '+n+'" maxlength="50" style="margin:4px 0"></label><label style="font-size:12px">£ / hour<input class="bwr-rate-value" type="number" min="0" step="0.01" value="0.00" style="margin:4px 0"></label><label style="font-size:11px;display:flex;gap:5px;align-items:center"><input class="bwr-rate-active" type="checkbox" checked style="width:18px;height:18px;margin:0"> Active</label>';
   host.appendChild(row);
  };
@@ -165,12 +165,12 @@
  }
  window.exportHoursExcel=function(uid){
   const p=currentPayPeriod(),people=uid?[data.users.find(function(u){return u.id===uid})].filter(Boolean):(data.users||[]).filter(function(u){return !u.cloudOnly});
-  downloadRows(exportRows(people,p),'Regency_Timesheet_'+p.start+'_to_'+p.end);
+  downloadRows(exportRows(people,p),'backstage_Timesheet_'+p.start+'_to_'+p.end);
  };
  window.exportSelectedHoursExcel=function(){
   const u=currentUser();if(!u)return showLoginOverlay();
   const p=window.backstageSelectedPayPeriod||currentPayPeriod();
-  downloadRows(exportRows([u],p),'Regency_Timesheet_'+p.start+'_to_'+p.end);
+  downloadRows(exportRows([u],p),'backstage_Timesheet_'+p.start+'_to_'+p.end);
  };
  console.info('Backstage V71.80 dynamic enhanced pay rates loaded');
 })();

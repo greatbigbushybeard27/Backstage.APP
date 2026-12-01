@@ -75,7 +75,7 @@
     const unitText = unitCount(r) > 1 ? 'UNIT ' + String(unit.unitNumber).padStart(2, '0') : 'INDIVIDUAL ITEM';
     const url = qrUrl(unit.token);
     return '<article class="re-label">' +
-      '<header class="re-label-brand"><img src="./regency-label-logo.svg" alt="Backstage Ltd"></header>' +
+      '<header class="re-label-brand"><img src="./backstage-label-logo.svg" alt="Backstage Ltd"></header>' +
       '<div class="re-label-main"><div class="re-label-copy"><h2>' + safeText(name) + '</h2><p>' + safeText(detail) + '</p></div>' +
       '<div class="re-label-divider"></div><div class="re-label-qr"><div class="re-qr" data-qr="' + safeText(url) + '"></div></div></div>' +
       '<footer class="re-label-footer"><div class="re-label-id"><span>EQUIPMENT ID</span><b>' + safeText(id) + '</b></div><small>' + safeText(unitText) + '</small></footer>' +
@@ -187,7 +187,7 @@
     overlay.id = 're-equipment-qr-view';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:18px;font-family:Arial,sans-serif';
     overlay.innerHTML = '<section style="width:min(100%,480px);background:#080b09;border:2px solid ' + GREEN + ';border-radius:18px;padding:20px;color:#fff;box-shadow:0 20px 70px #000">' +
-      '<img src="./regency-logo.png" alt="Backstage" style="display:block;max-width:240px;max-height:58px;object-fit:contain;margin:0 auto 18px">' +
+      '<img src="./backstage-logo.png" alt="Backstage" style="display:block;max-width:240px;max-height:58px;object-fit:contain;margin:0 auto 18px">' +
       '<div style="color:#79bd8a;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase">' + safeText(match.category.label) + ' · ' + safeText(u.equipmentId) + '</div>' +
       '<h1 style="font-size:26px;line-height:1.1;margin:8px 0">' + safeText(r.name || r.title || 'Unnamed equipment') + '</h1>' +
       '<p style="color:#cbd5ce;margin:0 0 16px">' + safeText(r.description || r.model || r.category || '') + '</p>' +
