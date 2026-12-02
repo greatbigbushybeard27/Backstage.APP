@@ -160,8 +160,8 @@ data.vans.forEach(vn=>{if(vn.photo===undefined)vn.photo=''});
 let scanner=null;
 const progressSteps=['Picked','Loaded','Delivered','Setup','On Job','Returned'];
 function crewUsers(){const activeUser=currentUser();return data.users.filter(u=>!u.cloudOnly&&(!u.authUserId||(activeUser&&String(u.id)===String(activeUser.id))))}
-function normalizeRole(role){const r=String(role||'crew').toLowerCase().replace(/[- ]/g,'_');if(r==='admin'||r==='director')return 'director';if(r==='manager'||r==='senior'||r==='seniorcrew'||r==='senior_crew')return 'seniorCrew';return 'crew'}
-function roleLabel(role){const r=normalizeRole(role);return r==='director'?'Director':r==='seniorCrew'?'Senior Crew':'Crew'}
+function normalizeRole(role){const r=String(role||'crew').toLowerCase().replace(/[- ]/g,'_');if(r==='admin'||r==='director'||r==='administrator')return 'director';if(['manager','senior','seniorcrew','senior_crew','operations_manager'].includes(r))return 'seniorCrew';if(['supervisor','warehouse','driver','crew'].includes(r))return r;return r||'crew'}
+function roleLabel(role){const r=normalizeRole(role);return ({director:'Director',seniorCrew:'Senior Crew',supervisor:'Supervisor',warehouse:'Warehouse',driver:'Driver',crew:'Crew'})[r]||String(role||'Crew').replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
 function isDirector(){return normalizeRole(currentUser()?.role)==='director'}
 function isSeniorCrew(){const r=normalizeRole(currentUser()?.role);return r==='seniorCrew'||r==='director'}
 function canDeleteJobs(){return isSeniorCrew()}
