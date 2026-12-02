@@ -169,19 +169,8 @@ function canViewCrewHours(){return isDirector()}
 function requireDirector(action='perform this action'){if(!isDirector()){alert(`Director access required to ${action}.`);return false}return true}
 function requireJobDelete(){if(!canDeleteJobs()){alert('Only Senior Crew or the Director can delete jobs.');return false}return true}
 function requireTaskDelete(){if(!canDeleteJobs()){alert('Only Senior Crew or the Director can delete tasks.');return false}return true}
-window.backstageBobUser=function(){
- data.users=Array.isArray(data.users)?data.users:[];
- let bob=data.users.find(u=>String(u.id)==='backstage-bob');
- const createBob=!bob;
- if(!bob){bob={id:'backstage-bob',name:'Bob',role:'director',systemAdmin:true,avatarColor:'#b77935',avatar:{skin:'#d6a77a',hairStyle:'short',hairColor:'#3b2a20',beardStyle:'full',beardColor:'#3b2a20',extra:'none'}};data.users.unshift(bob);}
- bob.name='Bob';bob.role='director';bob.systemAdmin=true;delete bob.pinHash;delete bob.authUserId;delete bob.cloudOnly;
- if(typeof ensureWageSettings==='function')ensureWageSettings(bob);
- if(data.settings)
- if(createBob&&typeof save==='function')save();
- return bob;
-};
-function currentUser(){return window.backstageBobUser()}
-function currentUserName(){return currentUser()?.name||'System'}
+window.backstageBobUser=undefined;
+function currentUser(){return typeof window.backstageCurrentUser==='function'?window.backstageCurrentUser():({id:'local-system',name:'Local Administrator',role:'administrator',systemAdmin:true});} function currentUserName(){return currentUser()?.name||'System'}
 function logActivity(entry){data.history.push(Object.assign({},entry,{crewId:currentUser()?.id||null,crew:currentUserName()}))}
 function sha256Hex(text){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''))}
 function showLoginOverlay(){return false}
