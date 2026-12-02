@@ -1,7 +1,7 @@
 /* V71.48 crew calendar semantics, personal day actions and editable crew requests. */
 (function(){'use strict';
 const me=()=>typeof currentUser==='function'?currentUser():null;
-const director=()=>typeof isDirector==='function'&&isDirector();
+const director=()=>typeof hasPermission==='function'?hasPermission('crew.schedule'):(typeof isDirector==='function'&&isDirector());
 const save=()=>{if(typeof persist==='function')persist();else if(typeof saveData==='function')saveData()};
 const arr=k=>{data[k]=Array.isArray(data[k])?data[k]:[];return data[k]};
 const escv=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
