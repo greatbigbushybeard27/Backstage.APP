@@ -2,7 +2,7 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'backstage-pwa-modular-v23';
+const CACHE_NAME = 'backstage-pwa-modular-v24';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
@@ -39,6 +39,7 @@ const CORE = [
   "./js/legacy/33-hire-and-vehicle-management.js",
   "./js/legacy/34-customer-picker.js",
   "./js/legacy/35-customer-picker-fix.js",
+  "./js/legacy/41-role-permissions.js",
   "./enhanced-pay-rates.js",
   "./equipment-profiles.js",
   "./equipment-qr-labels.js",
