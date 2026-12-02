@@ -65,6 +65,6 @@ window.v56SetClaimStatus=function(id,status){
 window.v56OpenReceipt=function(id){
  const claim=ensureClaims().find(c=>String(c.id)===String(id));if(!claim||!claimVisible(claim))return alert('You do not have access to this receipt.');
  const src=claimReceiptLink(claim);if(!src)return alert('The receipt file is not available on this device.');
- openModal('<div class="section-head"><h2 style="margin:0">🧾 '+safeText(claim.business||'Expense receipt')+'</h2><button class="secondary" onclick="closeModal()">Close</button></div><img src="'+src+'" alt="Expense receipt" style="display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:10px;background:#111">');
+ openModal('<div class="section-head"><h2 style="margin:0">🧾 '+safeText(claim.business||'Expense receipt')+'</h2><button class="secondary" onclick="closeModal()">Close</button></div><img src="'+safeText(src)+'" alt="Expense receipt" style="display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:10px;background:#111">');
 };
 })();
