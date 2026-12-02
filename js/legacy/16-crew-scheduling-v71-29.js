@@ -5,14 +5,14 @@ const roles=['General Crew','Drivers','Sound Tech','Lighting Tech'];
 const quals=['MEWP','Telehandler','CAT C Driver','Forklift'];
 const escx=v=>typeof esc==='function'?esc(String(v??'')):String(v??'');
 const me=()=>typeof currentUser==='function'?currentUser():null;
-const manager=()=>typeof isDirector==='function'&&isDirector();
+const manager=()=>typeof hasPermission==='function'?(hasPermission('crew.schedule')||hasPermission('crew.manage')):(typeof isDirector==='function'&&isDirector());
 const save=()=>{if(typeof persist==='function')persist();else if(typeof saveData==='function')saveData()};
 const arr=k=>{data[k]=Array.isArray(data[k])?data[k]:[];return data[k]};
 const today=()=>new Date().toISOString().slice(0,10);
 const docStore=()=>typeof ensureV51==='function'?ensureV51().documents:[];
 function skills(u){u.crewRoles=Array.isArray(u.crewRoles)?u.crewRoles:[];u.crewQualifications=Array.isArray(u.crewQualifications)?u.crewQualifications:[];return u}
 window.setCrewEmploymentType=function(userId,value){
- if(!manager())return alert('Director access required.');
+ if(typeof hasPermission==='function'?!hasPermission('crew.manage'):!manager())return alert('Crew management permission required.');
  if(!['Regular Crew','Part Time Crew'].includes(value))return;
  const u=(data.users||[]).find(x=>String(x.id)===String(userId));if(!u)return;
  u.staffType=value;u.employmentType=value;u.employmentCategory=value;u.crewType=value;save();
@@ -28,8 +28,8 @@ window.saveCrewCapability=function(userId,field,value,checked){
 function skillEditor(u){skills(u);return `<div class="profile-section" id="crewSkillsBlock"><h3>🧰 Skills &amp; Capabilities</h3><p class="muted">Select the crew roles and qualifications you can undertake. Add certificates and expiry dates in My Documents.</p><b>Crew roles</b><div class="create-grid">${roles.map(x=>`<label class="small"><input type="checkbox" ${u.crewRoles.includes(x)?'checked':''} onchange="crewSkillToggle('crewRoles','${x}',this.checked)"> ${x}</label>`).join('')}</div><b style="display:block;margin-top:12px">Additional qualifications</b><div class="create-grid">${quals.map(x=>`<label class="small"><input type="checkbox" ${u.crewQualifications.includes(x)?'checked':''} onchange="crewSkillToggle('crewQualifications','${x}',this.checked)"> ${x}</label>`).join('')}</div></div>`}
 window.crewSkillToggle=function(field,value,on){const u=me();if(!u)return;skills(u);u[field]=on?[...new Set([...u[field],value])]:u[field].filter(x=>x!==value);save()};
 function expiryStatus(doc){if(!doc.expiryDate)return 'Expiry not entered';const days=Math.ceil((new Date(doc.expiryDate+'T23:59:59')-new Date())/86400000);return days<0?'Expired':days<=30?'Expires soon':'Valid'}
-window.setCrewDocExpiry=function(id,v){const d=docStore().find(x=>String(x.id)===String(id));if(!d)return;d.expiryDate=v||'';save();renderMyDocuments();};
-window.setCrewDocQualification=function(id,v){const d=docStore().find(x=>String(x.id)===String(id));if(!d)return;d.qualification=v||'';save();renderMyDocuments();};
+window.setCrewDocExpiry=function(id,v){const d=docStore().find(x=>String(x.id)===String(id));if(!d)return;const u=me();if(!u||(String(d.userId||d.ownerId)!==String(u.id)&&!(typeof hasPermission==='function'&&hasPermission('crew.manage'))))return alert('You can only update your own document details.');d.expiryDate=v||'';save();renderMyDocuments();};
+window.setCrewDocQualification=function(id,v){const d=docStore().find(x=>String(x.id)===String(id));if(!d)return;const u=me();if(!u||(String(d.userId||d.ownerId)!==String(u.id)&&!(typeof hasPermission==='function'&&hasPermission('crew.manage'))))return alert('You can only update your own document details.');d.qualification=v||'';save();renderMyDocuments();};
 function patchDocs(){
  if(typeof window.renderMyDocuments!=='function'||window.renderMyDocuments.__v729)return;
  const old=window.renderMyDocuments;
