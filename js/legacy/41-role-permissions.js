@@ -54,5 +54,5 @@ Object.keys(guards).forEach(name=>{
  guarded.__backstagePermissionGuard=true;window[name]=guarded;
 });
 
-init();if(window.save)window.save();refreshNav();settings();document.addEventListener('DOMContentLoaded',()=>{init();refreshNav();settings()});
+init();if(window.save)window.save();refreshNav();settings();if(typeof render==='function')render();document.addEventListener('DOMContentLoaded',()=>{init();refreshNav();settings()});
 })();
