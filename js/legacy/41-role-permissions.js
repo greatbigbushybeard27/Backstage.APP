@@ -46,7 +46,7 @@ editUser:'crew.manage',saveUserEdit:'crew.manage',deleteUser:'crew.manage',addUs
 openWageSetup:'crew.pay.manage',saveWageSetup:'crew.pay.manage',openAdminHours:'crew.hours.viewAll',openCrewManagementHub:'crew.manage',
 addItemsToJob:'equipment.stock',removeFromJob:'equipment.stock',returnEventJobToStock:'equipment.stock',
 completeJob:'jobs.progress',setJobProgress:'jobs.progress',addPortalooService:'portaloo.service',
-addHourEntry:'crew.hours.viewOwn',saveHourEntry:'crew.hours.viewOwn',submitHoursPeriod:'crew.hours.viewOwn',confirmSubmitHoursPeriod:'crew.hours.viewOwn',openCrewHoursForAdmin:'crew.hours.viewAll',toggleAllCrew:'crew.hours.viewAll',
+addHourEntry:['crew.hours.viewOwn','crew.hours.viewAll'],saveHourEntry:['crew.hours.viewOwn','crew.hours.viewAll'],submitHoursPeriod:['crew.hours.viewOwn','crew.hours.viewAll'],confirmSubmitHoursPeriod:['crew.hours.viewOwn','crew.hours.viewAll'],openCrewHoursForAdmin:'crew.hours.viewAll',toggleAllCrew:'crew.hours.viewAll',
 addOffJobTask:'jobs.create',saveOffJobTask:'jobs.create',completeOffJobTask:'jobs.progress',deleteOffJobTask:'jobs.delete',
 saveAppTutorialFromPage:'settings.manage',
 newPortalooEquipment:'equipment.create',addPortalooEquipment:'equipment.create',editPortalooEquipment:'equipment.edit',savePortalooEquipment:'equipment.edit',deletePortalooEquipment:'equipment.delete',
@@ -64,7 +64,7 @@ confirmCompleteJob:'jobs.progress',reopenJob:'jobs.progress',closeJob:'jobs.prog
 Object.keys(guards).forEach(name=>{
  const original=window[name],permission=guards[name];
  if(typeof original!=='function'||original.__backstagePermissionGuard)return;
- const guarded=function(){if(!can(permission)){alert('You do not have permission to perform this action.');return}return original.apply(this,arguments)};
+ const guarded=function(){const allowed=Array.isArray(permission)?permission.some(can):can(permission);if(!allowed){alert('You do not have permission to perform this action.');return}return original.apply(this,arguments)};
  guarded.__backstagePermissionGuard=true;window[name]=guarded;
 });
 
