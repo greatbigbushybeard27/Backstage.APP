@@ -6,7 +6,7 @@ function arr(x){return Array.isArray(x)?x:[]}
 function safeId(p){return typeof makeId==='function'?makeId(p):p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}
 function safeText(s){return typeof esc==='function'?esc(String(s??'')):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function me(){return typeof currentUser==='function'?currentUser():null}
-function isBoss(){return typeof isDirector==='function'&&isDirector()}
+function isBoss(){return typeof hasPermission==='function'?hasPermission('finance.manage'):(typeof isDirector==='function'&&isDirector())}
 function persist(){if(typeof save==='function')save();else localStorage.setItem('backstage_app_data_v1',JSON.stringify(data))}
 function ensureClaims(){data.expenseClaims=arr(data.expenseClaims);data.expenseClaims.forEach(c=>{c.status=c.status||'Pending';c.currency=c.currency||'GBP';c.amount=Number(c.amount)||0;c.createdAt=c.createdAt||new Date().toISOString();c.ownerName=c.ownerName||'Unknown';});return data.expenseClaims}
 function dateLabel(s){if(!s)return 'Date not set';const d=new Date(s+'T12:00:00');return Number.isNaN(d.getTime())?s:d.toLocaleDateString('en-GB')}
