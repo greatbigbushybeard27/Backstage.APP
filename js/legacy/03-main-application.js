@@ -716,7 +716,7 @@ function ensureWageSettings(u){if(!u)return;u.wageSettings=u.wageSettings||{};co
  ['events',renderEvents],['jobs',renderJobs],['portaloo',renderPortaloo],
  ['marquee',renderMarquee],['activity',renderActivity],['notifications',renderNotifications]
  ];
- renderTasks.forEach(([target,fn])=>{try{fn()}catch(err){
+ renderTasks.forEach(([target,fn])=>{if(typeof window.backstageAllowedPage==='function'&&!window.backstageAllowedPage(target)){const hiddenHost=document.getElementById(target);if(hiddenHost)hiddenHost.innerHTML='';return;}try{fn()}catch(err){
   console.error('Backstage section render failed:',target,err);
   const host=document.getElementById(target);
   if(host)host.innerHTML='<div class="card"><h2>Section temporarily unavailable</h2><p>'+String(err&&err.message||err||'Unknown error').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button class="secondary" onclick="showPage(\''+target+'\')">Try again</button></div>';
