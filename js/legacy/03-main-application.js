@@ -849,7 +849,7 @@ function calendarGetEvents(){
  hires.forEach(j=>{if(!j.start)return;const returned=!!j.returned||['Complete','Closed','Checked & Returned'].includes(j.status);const start=String(j.start).slice(0,10),end=String(j.end||j.start).slice(0,10);add({id:j.id,name:j.vehicleName||'Vehicle Hire',type:'hire',status:returned?'Returned':j.status||'Booked',start,end,detail:[[j.registration,j.customer].filter(Boolean).join(' · ')||'Van Hire',returned?'Returned':''].filter(Boolean).join(' · '),location:j.location||'',customer:j.customer||'',timeStart:calendarFirstValue(j,['startTime','time']),timeEnd:calendarFirstValue(j,['endTime']),source:j});});
  return out;
 }
-function calendarEventsForRange(start,end){const a=calendarDateKey(start),b=calendarDateKey(end);return calendarGetEvents().filter(e=>e.start<=b&&e.end>=a).filter(e=>calendarFilter==='all'||(calendarFilter==='events'&&e.type==='event')||(calendarFilter==='vans'&&e.type==='hire')||(calendarFilter==='portaloo'&&e.type==='portaloo'));}
+function calendarEventsForRange(start,end){const a=calendarDateKey(start),b=calendarDateKey(end);return calendarGetEvents().filter(e=>{if(backstageIsPersonalRole()){if(e.type==='event'&&!backstageAssignedToUser(e.source))return false;if(e.type==='portaloo'&&!backstageAssignedToUser(e.source))return false;if(e.type==='hire')return false;}return e.start<=b&&e.end>=a}).filter(e=>calendarFilter==='all'||(calendarFilter==='events'&&e.type==='event')||(calendarFilter==='vans'&&e.type==='hire')||(calendarFilter==='portaloo'&&e.type==='portaloo'));}
 function openCalendarEvent(type,id){if(type==='event'){showPage('events');setTimeout(()=>viewEventJob(id),80);}else if(type==='portaloo'){showPage('portaloo');setTimeout(()=>viewPortalooJob(id),80);}else if(type==='hire'){showPage('hireVehicles');setTimeout(()=>{const h=(data.v51?.hireVehicles||[]).find(x=>x.id===id);if(h)editHireVehicle(id);},80);}}
 function changeCalendarPeriod(delta){if(calendarView==='timeline')calendarDate=calendarAddDays(calendarDate,delta);else if(calendarView==='agenda')calendarDate=calendarAddDays(calendarDate,delta*7);else calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+delta,1);renderDashboardCalendar();}
 function resetCalendarPeriod(){calendarDate=new Date();calendarDate.setHours(0,0,0,0);renderDashboardCalendar();}
@@ -860,7 +860,7 @@ function calendarRangeLabel(start,end){const opts={day:'numeric',month:'short'};
 function calendarTypeClass(type){return type==='event'?'event':type==='hire'?'hire':'portaloo';}
 function calendarTypeLabel(type){return type==='event'?'Event':type==='hire'?'Van Hire':'Portaloo';}
 function calendarIcon(type){return type==='event'?'♧':type==='hire'?'🚐':'▤';}
-function calendarCounters(start,end){const all=calendarGetEvents().filter(e=>e.start<=calendarDateKey(end)&&e.end>=calendarDateKey(start));return {events:all.filter(e=>e.type==='event').length,vans:all.filter(e=>e.type==='hire').length,portaloo:all.filter(e=>e.type==='portaloo').length};}
+function calendarCounters(start,end){const all=calendarEventsForRange(start,end);return {events:all.filter(e=>e.type==='event').length,vans:all.filter(e=>e.type==='hire').length,portaloo:all.filter(e=>e.type==='portaloo').length};}
 function calendarStatusClass(status){const s=String(status||'').toLowerCase();return s.includes('load')?'loading':s.includes('site')?'onsite':s.includes('collect')?'collect':s.includes('return')||s.includes('clos')?'closed':'booked';}
 function calendarTimeLabel(e){if(e.timeStart&&e.timeEnd)return `${e.timeStart}–${e.timeEnd}`;if(e.timeStart)return String(e.timeStart);return 'All day';}
 function calendarJobCard(e,compact=false){const loc=e.location||e.detail||'';return `<button class="bc-job-card ${calendarTypeClass(e.type)} ${compact?'compact':''}" onclick="openCalendarEvent('${e.type}','${String(e.id).replace(/'/g,"\\'")}')"><span class="bc-job-icon">${calendarIcon(e.type)}</span><span class="bc-job-main"><span class="bc-job-title">${esc(e.name)}</span><span class="bc-job-meta">${calendarTypeLabel(e.type)}${e.customer?' · '+esc(e.customer):''}</span><span class="bc-job-sub">${esc(calendarTimeLabel(e))}${loc?' · <span class="bc-job-location">⌖ '+esc(loc)+'</span>':''}</span></span><span class="bc-job-status ${calendarStatusClass(e.status)}">${esc(e.status||'Booked')}</span><span class="bc-job-chevron">›</span></button>`;}
@@ -1062,7 +1062,7 @@ function getOperationalJobStatus(j){
 function renderJobs(){
  const el=document.getElementById('jobs');
  const head=`<div class="card"><div class="section-head"><h2>Jobs</h2><button onclick="newJob()">＋ Create job</button></div><div class="muted">Build manifests, assign crew and vans, and track the whole job.</div></div>`;
- if(!data.jobs.length){el.innerHTML=head+'<div class="card empty">No jobs yet.<br>Tap <b>Create job</b> to get started.</div>';return;}
+ if(!visibleJobs.length){el.innerHTML=head+'<div class="card empty">'+(backstageIsPersonalRole()?'No jobs have been assigned to you yet.':'No jobs yet.<br>Tap <b>Create job</b> to get started.')+'</div>';return;}
  const visibleJobs=backstageVisibleLegacyJobs();
  const statuses=new Map(visibleJobs.map(j=>[String(j.id),getOperationalJobStatus(j)]));
  const active=visibleJobs.filter(j=>!statuses.get(String(j.id)).closed).slice().reverse();
