@@ -24,4 +24,47 @@ window.renderExpenseClaims=function(){const el=document.getElementById('expenseC
 window.v56NewClaim=function(){const u=me();if(!u)return alert('Open your crew profile before submitting an expense claim.');const today=new Date().toISOString().slice(0,10);openModal(`<h2>＋ Submit expense claim</h2><p class="muted">Add the purchase details and a clear photo of the receipt. Your crew profile will be attached automatically.</p><label>Purchase date</label><input lang="en-GB" id="v56_purchase_date" type="date" value="${today}" required><label>Business / shop</label><input id="v56_business" maxlength="120" placeholder="Where did you buy it?" required><label>Description</label><textarea id="v56_description" rows="3" maxlength="600" placeholder="What was purchased and why?" required></textarea><div class="v56-form-grid"><div><label>Amount claimed</label><input id="v56_amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div><div><label>Currency</label><select id="v56_currency"><option value="GBP">GBP £</option><option value="EUR">EUR €</option><option value="USD">USD $</option></select></div></div><label>Related job (optional)</label><select id="v56_job">${claimJobsOptions('')}</select><label>Receipt photo</label><input id="v56_receipt" type="file" accept="image/*" capture="environment" required><div class="small muted">Take a photo or choose an existing receipt image. A compressed copy is stored with the claim.</div><div class="actions" style="margin-top:14px"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="v56SubmitClaim()">Submit to Director</button></div><div id="v56_claim_message" class="small muted" role="status"></div>`)};
 async function compressedReceipt(file){if(!file)return null;if(!String(file.type||'').startsWith('image/'))throw new Error('Please upload a receipt photo in JPG, PNG or another image format.');if(file.size>20*1024*1024)throw new Error('That photo is too large. Please choose an image under 20 MB.');let blob=file;try{const bmp=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));const ctx=canvas.getContext('2d');ctx.drawImage(bmp,0,0,canvas.width,canvas.height);blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78))||file;bmp.close?.()}catch(e){}if(blob.size>1500000)throw new Error('The compressed receipt is still too large. Please crop the photo and try again.');return blob}
 async function uploadReceipt(file,claimId){const blob=await compressedReceipt(file);const now=new Date().toISOString();const receipt={name:'receipt.jpg',type:blob.type||'image/jpeg',size:blob.size,createdAt:now};receipt.localData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Could not read receipt image.'));r.readAsDataURL(blob)});return receipt}
+window.v56SubmitClaim=async function(){
+ const u=me();if(!u)return alert('Open your crew profile before submitting an expense claim.');
+ if(typeof hasPermission==='function'&&!hasPermission('finance.claims.submit'))return alert('You do not have permission to submit expense claims.');
+ const purchaseDate=document.getElementById('v56_purchase_date')?.value||'';
+ const business=(document.getElementById('v56_business')?.value||'').trim();
+ const description=(document.getElementById('v56_description')?.value||'').trim();
+ const amount=Number(document.getElementById('v56_amount')?.value);
+ const currency=document.getElementById('v56_currency')?.value||'GBP';
+ const jobId=document.getElementById('v56_job')?.value||'';
+ const file=document.getElementById('v56_receipt')?.files?.[0];
+ const message=document.getElementById('v56_claim_message');
+ const fail=msg=>{if(message)message.textContent=msg;else alert(msg);return false};
+ if(!purchaseDate)return fail('Choose the purchase date.');
+ if(!business)return fail('Enter the business or shop.');
+ if(!description)return fail('Describe what was purchased.');
+ if(!Number.isFinite(amount)||amount<=0)return fail('Enter a valid amount greater than zero.');
+ if(!['GBP','EUR','USD'].includes(currency))return fail('Choose a supported currency.');
+ if(!file)return fail('Attach a photo of the receipt.');
+ const button=[...document.querySelectorAll('#modal button')].find(b=>b.getAttribute('onclick')==='v56SubmitClaim()');
+ if(button){button.disabled=true;button.textContent='Submitting…'}
+ try{
+  const id=safeId('claim'),receipt=await uploadReceipt(file,id),job=allJobs().find(j=>String(j.id)===String(jobId));
+  const claim={id,ownerId:String(u.id),ownerName:u.name||u.displayName||'Crew member',purchaseDate,business,description,amount:Math.round(amount*100)/100,currency,jobId:job?job.id:'',jobName:job?job.name:'',receipt,status:'Pending',createdAt:new Date().toISOString()};
+  ensureClaims().unshift(claim);persist();if(typeof addNotification==='function')addNotification('info','Expense claim submitted',claim.ownerName+' submitted a claim for '+money(claim.amount,claim.currency)+'.','expense-claim-'+id);
+  closeModal();renderExpenseClaims();return true;
+ }catch(error){console.error('Expense claim submission failed:',error);return fail(error?.message||'Could not submit this claim. Please try again.')}
+ finally{if(button){button.disabled=false;button.textContent='Submit to Director'}}
+};
+window.v56SetClaimStatus=function(id,status){
+ if(!isBoss()||(typeof hasPermission==='function'&&!hasPermission('finance.manage')))return alert('Only an authorised finance administrator can update claim status.');
+ const claim=ensureClaims().find(c=>String(c.id)===String(id));if(!claim)return alert('Expense claim not found.');
+ if(!['Pending','Approved','Rejected','Paid'].includes(status))return alert('Invalid claim status.');
+ if(status==='Paid'&&claim.status!=='Approved'&&claim.status!=='Paid')return alert('Only approved claims can be marked as paid.');
+ claim.status=status;claim.reviewedAt=new Date().toISOString();claim.reviewedBy=(me()?.name||'Administrator');
+ if(status==='Paid'){claim.paidAt=claim.reviewedAt;claim.paidBy=claim.reviewedBy}
+ else{delete claim.paidAt;delete claim.paidBy}
+ persist();renderExpenseClaims();
+};
+window.v56OpenReceipt=function(id){
+ const claim=ensureClaims().find(c=>String(c.id)===String(id));if(!claim||!claimVisible(claim))return alert('You do not have access to this receipt.');
+ const src=claimReceiptLink(claim);if(!src)return alert('The receipt file is not available on this device.');
+ openModal('<div class="section-head"><h2 style="margin:0">🧾 '+safeText(claim.business||'Expense receipt')+'</h2><button class="secondary" onclick="closeModal()">Close</button></div><img src="'+src+'" alt="Expense receipt" style="display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:10px;background:#111">');
+};
 })();
