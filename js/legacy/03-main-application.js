@@ -729,11 +729,22 @@ function ensureWageSettings(u){if(!u)return;u.wageSettings=u.wageSettings||{};co
  guarded('appTutorials',renderAppTutorialsPage);
 }
 
+
+// Role-aware record visibility. These are UI scopes only; enforce the same rules
+// in server/database policies before enabling authenticated multi-user access.
+function backstageRoleId(){return String(currentUser()?.role||'crew').toLowerCase().replace(/[\s-]+/g,'_');}
+function backstageIsPersonalRole(){return ['crew','driver'].includes(backstageRoleId())&&!can('crew.schedule')&&!can('jobs.assignCrew');}
+function backstageAssignedToUser(record){const uid=String(currentUser()?.id||'');if(!uid||!record)return false;return arr(record.userIds).some(id=>String(id)===uid)||arr(record.crewIds).some(id=>String(id)===uid);}
+function backstageVisibleEventJobs(){const rows=arr(data.events);return backstageIsPersonalRole()?rows.filter(backstageAssignedToUser):rows;}
+function backstageVisibleLegacyJobs(){const rows=arr(data.jobs);return backstageIsPersonalRole()?rows.filter(backstageAssignedToUser):rows;}
+function backstageVisiblePortalooJobs(){const rows=arr(data.portalooJobs);return backstageIsPersonalRole()?rows.filter(backstageAssignedToUser):rows;}
+function backstageAssignedVehicleIds(){const uid=String(currentUser()?.id||'');const ids=new Set();backstageVisibleEventJobs().forEach(j=>arr(j.vanIds).forEach(id=>ids.add(String(id))));backstageVisiblePortalooJobs().forEach(j=>arr(j.vehicleIds).forEach(id=>ids.add(String(id))));return ids;}
+
 function renderDash(){
  const d=document.getElementById('dashboard');if(!d)return;
- const events=Array.isArray(data.events)?data.events:[];
- const vans=Array.isArray(data.vans)?data.vans:[];
- const items=Array.isArray(data.items)?data.items:[];
+ const events=backstageVisibleEventJobs();
+ const vans=can('vehicles.view')?(backstageIsPersonalRole()?arr(data.vans).filter(v=>backstageAssignedVehicleIds().has(String(v.id))):arr(data.vans)):[];
+ const items=can('equipment.view')?arr(data.items):[];
  const tasks=Array.isArray(data.tasks)?data.tasks:[];
  const todayKey=new Date().toISOString().slice(0,10);
  const todayEvents=events.filter(x=>String(x.date||x.startDate||'').slice(0,10)===todayKey&&x.status!=='Closed');
@@ -749,20 +760,20 @@ function renderDash(){
  d.innerHTML='<div class="bs-dashboard">'+
  '<div class="bs-welcome"><div><h1>Good '+(new Date().getHours()<12?'Morning':new Date().getHours()<18?'Afternoon':'Evening')+', '+esc((currentUser()?.name||'Team').split(/\s+/)[0])+'</h1><p>Here\'s what\'s happening today.</p></div><div class="bs-welcome-date">'+dateText+'</div></div>'+
  '<div class="bs-kpis">'+
- '<div class="bs-kpi">'+icon('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/>')+'<strong>'+todayEvents.length+'</strong><span>Events</span></div>'+
- '<div class="bs-kpi">'+icon('<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>')+'<strong>'+vehicleHire+'</strong><span>Vehicle Hire</span></div>'+
- '<div class="bs-kpi">'+icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5V3h10v2M8 9h8m-8 4h8m-8 4h5"/>')+'<strong>'+equipmentOut+'</strong><span>Equipment Out</span></div>'+
- '<div class="bs-kpi overdue">'+icon('<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 3h.01"/>')+'<strong>'+overdue+'</strong><span>Overdue</span></div>'+
+ (can('jobs.view')?'<div class="bs-kpi">'+icon('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/>')+'<strong>'+todayEvents.length+'</strong><span>My Events</span></div>':'')+
+ (can('vehicles.view')?'<div class="bs-kpi">'+icon('<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>')+'<strong>'+vehicleHire+'</strong><span>Vehicle Hire</span></div>':'')+
+ (can('equipment.view')?'<div class="bs-kpi">'+icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5V3h10v2M8 9h8m-8 4h8m-8 4h5"/>')+'<strong>'+equipmentOut+'</strong><span>Equipment Out</span></div>':'')+
+ (can('jobs.view')?'<div class="bs-kpi overdue">'+icon('<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 3h.01"/>')+'<strong>'+overdue+'</strong><span>Overdue</span></div>':'')+
  '</div>'+
  '<div class="bs-feature-grid">'+
- feature('Jobs','events','<path d="M3 20 12 4l9 16H3Z"/><path d="M7 20 12 12l5 8M12 4v8"/>')+
- feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5V3h10v2M8 9h8m-8 4h8"/>')+
- feature('Vehicles','vehicles','<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>')+
- feature('Portaloos','portaloo','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 4h8m-8 4h5M9 21v-3m6 3v-3"/>')+
- feature('Hire','hireVehicles','<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>')+
- feature('Crew','crewManagement','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6m0-9a3 3 0 1 0 0-6m1 9c3 0 5 2 5 5"/>')+
- feature('Tasks','notifications','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2m-7 6 2 2 4-4m-6 8h8"/>')+
- feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>')+
+ (can('jobs.view')?feature('Jobs','events','<path d="M3 20 12 4l9 16H3Z"/><path d="M7 20 12 12l5 8M12 4v8"/>'):'')+
+ (can('equipment.view')?feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5V3h10v2M8 9h8m-8 4h8"/>'):'')+
+ (can('vehicles.view')?feature('Vehicles','vehicles','<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>'):'')+
+ (can('portaloo.view')?feature('Portaloos','portaloo','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 4h8m-8 4h5M9 21v-3m6 3v-3"/>'):'')+
+ (can('vehicles.view')?feature('Hire','hireVehicles','<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>'):'')+
+ (can('crew.view')?feature('Crew','crewManagement','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6m0-9a3 3 0 1 0 0-6m1 9c3 0 5 2 5 5"/>'):'')+
+ (can('notifications.view')?feature('Tasks','notifications','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2m-7 6 2 2 4-4m-6 8h8"/>'):'')+
+ (can('notifications.view')?feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'):'')+
  '</div>'+
  '<section><div class="bs-section-head"><h2>Today\'s Jobs</h2><button class="bs-text-link" onclick="showPage(\'events\')">View All →</button></div><div class="bs-today-list">'+(jobHtml||'<div class="bs-empty-note">No jobs scheduled for today.</div>')+'</div></section>'+
  '<div id="dashboardCalendar"></div><div id="dashboardWeather" class="bs-dashboard-weather-hidden"></div><div id="weatherUpdated" class="bs-dashboard-weather-hidden"></div><div id="dashboardActivityList" class="bs-dashboard-weather-hidden"></div>'+
@@ -1015,7 +1026,8 @@ function renderEquipment(){
 }
 function renderVehicles(){
  const el=document.getElementById('vehicles');if(!el)return;const q=(document.getElementById('vehicleSearch')?.value||'').toLowerCase();
- const list=(data.vans||[]).filter(x=>(`${x.name||''} ${x.registration||''} ${x.make||''} ${x.model||''}`).toLowerCase().includes(q));
+ const fleet=backstageIsPersonalRole()?(data.vans||[]).filter(x=>backstageAssignedVehicleIds().has(String(x.id))):(data.vans||[]);
+ const list=fleet.filter(x=>(`${x.name||''} ${x.registration||''} ${x.make||''} ${x.model||''}`).toLowerCase().includes(q));
  const available=list.filter(x=>!x.maintenanceHold&&!x.isHired&&x.status!=='On Hire'&&x.availability!=='On Hire').length;
  el.innerHTML=`<div class="eq-page-head"><div><div class="eyebrow">FLEET MANAGEMENT</div><h1>Vehicles</h1><p>Manage fleet details, vehicle records and maintenance.</p></div><button class="eq-primary" onclick="newVanRecord()">＋ Add vehicle</button></div><div class="eq-stats"><div><small>FLEET SIZE</small><b>${list.length}</b></div><div><small>AVAILABLE</small><b>${available}</b></div><div><small>ON HIRE / UNAVAILABLE</small><b>${list.length-available}</b></div></div><input id="vehicleSearch" class="eq-search" placeholder="Search vehicles or registration…" value="${esc(q)}" oninput="renderVehicles()"><div class="eq-vehicle-list">${list.map(x=>{const activeDefects=(data.vehicleDefects||[]).filter(d=>String(d.vehicleId)===String(x.id)&&d.status!=='Closed');const critical=vehicleSafetyBlocked(x.id);return `<article class="eq-vehicle-card"><div class="eq-vehicle-main">${photoHtml(x.photo)}<div><h3>${esc(x.name)}</h3><b class="eq-reg">${esc(x.registration||'Registration not recorded')}</b><p>${esc(critical?'OUT OF SERVICE · Critical defect':x.hireStatus||x.status||x.availability||'In fleet')}</p></div><span class="eq-status ${critical?'unavailable':''}">${critical?'Unavailable':x.isHired||x.status==='On Hire'?'On hire':'Available'}</span></div>${activeDefects.length?`<div class="eq-alert">${activeDefects.length} active issue${activeDefects.length===1?'':'s'}: ${activeDefects.map(d=>esc(d.description)).join(' · ')}</div>`:''}<div class="eq-head-actions"><button class="eq-quiet" onclick="window._maintenanceVehicleId='${x.id}';showPage('vehicleMaintenance')">Service history</button><button class="eq-quiet" onclick="window._maintenanceVehicleId='${x.id}';showPage('vehicleMaintenance');setTimeout(()=>document.getElementById('vmDefectForm')?.scrollIntoView({behavior:'smooth'}),150)">Report issue</button><button class="eq-quiet" onclick="editVan('${x.id}')">Edit vehicle</button><button class="eq-danger" onclick="deleteVan('${x.id}')">Remove</button></div></article>`}).join('')||'<div class="eq-empty">No vehicles have been added yet. Add your first vehicle to build the fleet.</div>'}</div>`;
 }
@@ -1051,9 +1063,10 @@ function renderJobs(){
  const el=document.getElementById('jobs');
  const head=`<div class="card"><div class="section-head"><h2>Jobs</h2><button onclick="newJob()">＋ Create job</button></div><div class="muted">Build manifests, assign crew and vans, and track the whole job.</div></div>`;
  if(!data.jobs.length){el.innerHTML=head+'<div class="card empty">No jobs yet.<br>Tap <b>Create job</b> to get started.</div>';return;}
- const statuses=new Map(data.jobs.map(j=>[String(j.id),getOperationalJobStatus(j)]));
- const active=data.jobs.filter(j=>!statuses.get(String(j.id)).closed).slice().reverse();
- const completed=data.jobs.filter(j=>statuses.get(String(j.id)).closed).slice().reverse();
+ const visibleJobs=backstageVisibleLegacyJobs();
+ const statuses=new Map(visibleJobs.map(j=>[String(j.id),getOperationalJobStatus(j)]));
+ const active=visibleJobs.filter(j=>!statuses.get(String(j.id)).closed).slice().reverse();
+ const completed=visibleJobs.filter(j=>statuses.get(String(j.id)).closed).slice().reverse();
  const card=j=>{
    const operational=statuses.get(String(j.id));
    const items=operational.attached,total=items.length;
@@ -1432,7 +1445,7 @@ function eventSectionText(k){return {marquee:'Marquee',portaloo:"Portaloos & Toi
 function toggleClosedEventJobs(){data.settings=data.settings||{};data.settings.showClosedEventJobs=data.settings.showClosedEventJobs===false;save();renderEvents();if(!mainDataStorageAvailable)console.warn('Closed Jobs visibility changed in memory; local storage is full. Cloud sync will save it when connected.')}
 function renderEvents(){
   const el=document.getElementById('events');if(!el)return;refreshAllEventStatuses();
-  const jobs=arr(data.events).slice().sort((a,b)=>{const ad=a.date||'9999-12-31',bd=b.date||'9999-12-31';return ad.localeCompare(bd)||String(a.name||'').localeCompare(String(b.name||''))});
+  const jobs=backstageVisibleEventJobs().slice().sort((a,b)=>{const ad=a.date||'9999-12-31',bd=b.date||'9999-12-31';return ad.localeCompare(bd)||String(a.name||'').localeCompare(String(b.name||''))});
   const active=jobs.filter(j=>j.status!=='Closed'),completed=jobs.filter(j=>j.status==='Closed');
   const mode=data.settings?.eventJobView==='list'?'list':'cards';
   const vehicles=j=>(arr(j.vanIds).map(id=>data.vans.find(v=>String(v.id)===String(id))).filter(Boolean));
@@ -1706,7 +1719,7 @@ function portalooAutoCollectDueJobs(){
 function renderPortaloo(){
  const el=document.getElementById('portaloo'); if(!el)return;ensureBackstageReferences();
  portalooAutoCollectDueJobs();
- const jobs=data.portalooJobs||[];
+ const jobs=backstageVisiblePortalooJobs();
  const active=jobs.filter(j=>j.status!=='Closed').length;
  const units=jobs.filter(j=>j.status!=='Closed').reduce((n,j)=>n+portalooUnitTotal(j),0);
  const head=`<div class="card"><div class="section-head"><h2>Portaloo Jobs</h2><div class="actions" style="margin-top:0"><button onclick="newPortalooJob()">＋ Create job</button></div></div><div class="muted">Manage toilet hire, servicing, customers and site details. Long-term hires stay separate from Event Jobs.</div></div>
