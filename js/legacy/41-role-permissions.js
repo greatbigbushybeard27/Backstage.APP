@@ -45,7 +45,21 @@ deleteVan:'vehicles.delete',editVan:'vehicles.edit',deletePortalooJob:'portaloo.
 editUser:'crew.manage',saveUserEdit:'crew.manage',deleteUser:'crew.manage',addUser:'crew.manage',
 openWageSetup:'crew.pay.manage',saveWageSetup:'crew.pay.manage',openAdminHours:'crew.hours.viewAll',openCrewManagementHub:'crew.manage',
 addItemsToJob:'equipment.stock',removeFromJob:'equipment.stock',returnEventJobToStock:'equipment.stock',
-completeJob:'jobs.progress',setJobProgress:'jobs.progress',addPortalooService:'portaloo.service'
+completeJob:'jobs.progress',setJobProgress:'jobs.progress',addPortalooService:'portaloo.service',
+addHourEntry:'crew.hours.viewOwn',saveHourEntry:'crew.hours.viewOwn',submitHoursPeriod:'crew.hours.viewOwn',confirmSubmitHoursPeriod:'crew.hours.viewOwn',openCrewHoursForAdmin:'crew.hours.viewAll',toggleAllCrew:'crew.hours.viewAll',
+addOffJobTask:'jobs.create',saveOffJobTask:'jobs.create',completeOffJobTask:'jobs.progress',deleteOffJobTask:'jobs.delete',
+saveAppTutorialFromPage:'settings.manage',
+newPortalooEquipment:'equipment.create',addPortalooEquipment:'equipment.create',editPortalooEquipment:'equipment.edit',savePortalooEquipment:'equipment.edit',deletePortalooEquipment:'equipment.delete',
+newFurnitureProp:'equipment.create',addFurnitureProp:'equipment.create',editFurnitureProp:'equipment.edit',saveFurnitureProp:'equipment.edit',deleteFurnitureProp:'equipment.delete',
+newEquipmentCategory:'equipment.create',saveEquipmentCategory:'equipment.create',saveEquipmentCategoryRename:'equipment.edit',
+newCustomEquipment:'equipment.create',saveCustomEquipment:'equipment.create',newItem:'equipment.create',addItem:'equipment.create',editItem:'equipment.edit',saveItemEdit:'equipment.edit',returnItem:'equipment.stock',
+newCrewMember:'crew.manage',newVanRecord:'vehicles.edit',addVan:'vehicles.edit',saveVanEdit:'vehicles.edit',
+assignSelectedItems:'equipment.stock',assignEventAVSelected:'equipment.stock',removeEventAV:'equipment.stock',assignBuildStockSelected:'equipment.stock',addSectionInventory:'equipment.create',newSectionInventory:'equipment.create',editSectionInventory:'equipment.edit',saveSectionInventory:'equipment.edit',deleteSectionInventory:'equipment.delete',saveBuildInventory:'equipment.stock',saveBuildLine:'equipment.stock',deleteBuildLine:'equipment.stock',
+addEventJob:'jobs.create',editEventJob:'jobs.edit',saveEventEdit:'jobs.edit',setEventProgress:'jobs.progress',setEventCategoryStatus:'jobs.progress',completeEventJob:'jobs.progress',reopenEventJob:'jobs.progress',deleteEventJob:'jobs.delete',confirmDeleteEventJob:'jobs.delete',
+newMarqueeJob:'jobs.create',addMarqueeJob:'jobs.create',editMarqueeJob:'jobs.edit',saveMarqueeEdit:'jobs.edit',setMarqueeProgress:'jobs.progress',completeMarqueeJob:'jobs.progress',reopenMarqueeJob:'jobs.progress',deleteMarqueeJob:'jobs.delete',confirmDeleteMarqueeJob:'jobs.delete',
+newPortalooJob:'portaloo.manage',addPortalooJob:'portaloo.manage',setPortalooStatus:'portaloo.manage',closePortalooJob:'portaloo.manage',confirmClosePortalooJob:'portaloo.manage',reopenPortalooJob:'portaloo.manage',editPortalooCrew:'portaloo.manage',savePortalooCrew:'portaloo.manage',savePortalooService:'portaloo.service',deletePortalooService:'portaloo.service',editPortalooJob:'portaloo.manage',savePortalooJob:'portaloo.manage',
+addPortalooStockToJob:'portaloo.manage',saveAddedPortalooStock:'portaloo.manage',removePortalooStockFromJob:'portaloo.manage',confirmRemovePortalooStock:'portaloo.manage',
+confirmCompleteJob:'jobs.progress',reopenJob:'jobs.progress',closeJob:'jobs.progress',deleteJobDocument:'jobs.edit',deleteAllJobDocuments:'jobs.edit',removeJobDocument:'jobs.edit'
 };
 Object.keys(guards).forEach(name=>{
  const original=window[name],permission=guards[name];
