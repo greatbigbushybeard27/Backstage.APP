@@ -908,7 +908,7 @@ function renderCreate(){
  const el=document.getElementById('create');
  if(!el)return;
  el.innerHTML=`
- <div class="card"><div class="section-head"><div><h2 style="margin:0">Create & Modify</h2><div class="muted">Add, edit and remove the resources used by Backstage.</div></div></div></div><div class="google-sync-card"><div class="section-head"><div><b>Local development mode</b><div class="muted">Working as Bob. Changes are saved on this device. Cloud sync is disabled.</div></div><span class="badge">Local only</span></div></div>
+ <div class="card"><div class="section-head"><div><h2 style="margin:0">Create & Modify</h2><div class="muted">Add, edit and remove the resources used by Backstage.</div></div></div></div><div class="google-sync-card"><div class="section-head"><div><b>Local development mode</b><div class="muted">Working in local development mode. Changes are saved on this device. Cloud sync is disabled.</div></div><span class="badge">Local only</span></div></div>
  <div class="create-grid">
    <div class="create-card"><div class="create-icon">🎪</div><h3>Event Job / Build Sheet</h3><p>Create one complete event job covering marquees, Portaloos & toilet trailers, power, furniture & props, crew and vehicles.</p><button onclick="newEventJob()">＋ Create event job</button></div>
    <div class="create-card"><div class="create-icon">📦</div><h3>AV Equipment</h3><p>Add or edit speakers, amps, flight cases, cables and other AV items.</p><button onclick="newItem()">＋ Add</button></div>
