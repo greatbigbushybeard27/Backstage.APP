@@ -659,6 +659,7 @@ function vehicleAssignmentChoices(className,selectedIds){
 function showPage(page){
  
  if(page==='marquee')page='equipment';
+ if(typeof window.backstageAllowedPage==='function'&&!window.backstageAllowedPage(page)){alert('You do not have access to this area.');return false;}
  const navPage=(page==='jobs'?'events':page);
  document.querySelectorAll('.pwa-nav [data-nav-page]').forEach(btn=>{const active=btn.dataset.navPage===navPage;btn.classList.toggle('active',active);if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
  if(typeof syncBackstageMenuActive==='function')syncBackstageMenuActive(page);
@@ -774,6 +775,7 @@ function renderDash(){
  (can('crew.view')?feature('Crew','crewManagement','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6m0-9a3 3 0 1 0 0-6m1 9c3 0 5 2 5 5"/>'):'')+
  (can('notifications.view')?feature('Tasks','notifications','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2m-7 6 2 2 4-4m-6 8h8"/>'):'')+
  (can('notifications.view')?feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'):'')+
+ (can('crew.hours.viewOwn')&&!can('crew.hours.viewAll')?feature('My Hours','hours','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18m3 5-3 3-2-2"/>'):'')+
  '</div>'+
  '<section><div class="bs-section-head"><h2>Today\'s Jobs</h2><button class="bs-text-link" onclick="showPage(\'events\')">View All →</button></div><div class="bs-today-list">'+(jobHtml||'<div class="bs-empty-note">No jobs scheduled for today.</div>')+'</div></section>'+
  '<div id="dashboardCalendar"></div><div id="dashboardWeather" class="bs-dashboard-weather-hidden"></div><div id="weatherUpdated" class="bs-dashboard-weather-hidden"></div><div id="dashboardActivityList" class="bs-dashboard-weather-hidden"></div>'+
