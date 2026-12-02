@@ -76,7 +76,8 @@
  const oldReview=window.reviewStaffApplication;
  if(typeof oldReview==='function'&&!oldReview.__v159){
   const wrapped=function(reqId,appId,decision){
-   if(decision==='Accept'&&typeof isDirector==='function'&&isDirector()){
+   const canManageSchedule=typeof hasPermission==='function'?hasPermission('crew.schedule'):(typeof isDirector==='function'&&isDirector());
+   if(decision==='Accept'&&canManageSchedule){
     const req=requests().find(r=>String(r.id)===String(reqId));
     const app=req&&(req.applications||[]).find(a=>String(a.id)===String(appId));
     const person=app&&people().find(p=>String(p.id)===String(app.userId));
