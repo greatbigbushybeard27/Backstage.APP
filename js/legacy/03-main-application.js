@@ -1064,8 +1064,8 @@ function getOperationalJobStatus(j){
 function renderJobs(){
  const el=document.getElementById('jobs');
  const head=`<div class="card"><div class="section-head"><h2>Jobs</h2><button onclick="newJob()">＋ Create job</button></div><div class="muted">Build manifests, assign crew and vans, and track the whole job.</div></div>`;
- if(!visibleJobs.length){el.innerHTML=head+'<div class="card empty">'+(backstageIsPersonalRole()?'No jobs have been assigned to you yet.':'No jobs yet.<br>Tap <b>Create job</b> to get started.')+'</div>';return;}
  const visibleJobs=backstageVisibleLegacyJobs();
+ if(!visibleJobs.length){el.innerHTML=head+'<div class="card empty">'+(backstageIsPersonalRole()?'No jobs have been assigned to you yet.':'No jobs yet.<br>Tap <b>Create job</b> to get started.')+'</div>';return;}
  const statuses=new Map(visibleJobs.map(j=>[String(j.id),getOperationalJobStatus(j)]));
  const active=visibleJobs.filter(j=>!statuses.get(String(j.id)).closed).slice().reverse();
  const completed=visibleJobs.filter(j=>statuses.get(String(j.id)).closed).slice().reverse();
