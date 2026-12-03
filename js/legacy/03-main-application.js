@@ -663,12 +663,13 @@ function showPage(page){
  const navPage=(page==='jobs'?'events':page);
  document.querySelectorAll('.pwa-nav [data-nav-page]').forEach(btn=>{const active=btn.dataset.navPage===navPage;btn.classList.toggle('active',active);if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
  if(typeof syncBackstageMenuActive==='function')syncBackstageMenuActive(page);
- ['dashboard','create','equipment','vehicles','events','jobs','portaloo','marquee','activity','notifications','windForecast','hours','crewManagement','appTutorials','crewEdit','scanner','hireVehicles','expenseClaims','reportsData','vehicleMaintenance','customers','settings'].forEach(id=>{
+ ['dashboard','create','equipment','vehicles','events','jobs','portaloo','marquee','activity','notifications','windForecast','hours','crewManagement','appTutorials','crewEdit','scanner','hireVehicles','expenseClaims','reportsData','vehicleMaintenance','customers','staffCalendar','settings'].forEach(id=>{
    const el=document.getElementById(id);
    if(el)el.classList.toggle('hidden',id!==page);
  });
  if(page==='scanner')startScan();else stopScan();
  try{render();}catch(renderError){console.error('Shared render error',renderError);}
+ if(page==='staffCalendar'&&typeof renderStaffCalendar==='function')renderStaffCalendar();
  if(page==='reportsData'){try{renderReportsData();}catch(err){console.error('Reports & Data render failed',err);const reportEl=document.getElementById('reportsData');if(reportEl)reportEl.innerHTML=`<div class="card"><h2>Reports &amp; Data</h2><p>There was a problem displaying the reports.</p><p class="muted">Your live records have not been changed.</p><details><summary>Technical details</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(err?.message||String(err))}</pre></details><button onclick="showPage('reportsData')">Try again</button></div>`;}}
  if(page==='customers'){
    const customerEl=document.getElementById('customers');if(customerEl)customerEl.classList.remove('hidden');
@@ -773,7 +774,7 @@ function renderDash(){
    let body='';
    if(role==='crew'){
      body='<div class="bs-kpis"><div class="bs-kpi"><strong>'+events.filter(x=>x.status!=='Closed').length+'</strong><span>Assigned events</span></div><div class="bs-kpi"><strong>'+visibleLegacy.length+'</strong><span>Other jobs</span></div><div class="bs-kpi"><strong>'+visiblePortaloo.length+'</strong><span>Portaloo jobs</span></div></div>'+
-       '<div class="bs-feature-grid">'+(can('crew.hours.viewOwn')?feature('My Hours','hours','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/>'):'')+(can('documents.view')?'<button class="bs-feature" onclick="openMyDocuments()">'+icon('<path d="M6 2h9l4 4v16H6zM14 2v5h5"/>')+'<span>My Documents</span></button>':'')+(can('notifications.view')?feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>'):'')+'</div>'+
+       '<div class="bs-feature-grid">'+(can('crew.hours.viewOwn')?feature('My Hours','hours','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/>'):'')+(can('crew.availability.manageOwn')?feature('My Availability','staffCalendar','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18M7 13h3m4 0h3"/>'):'')+(can('documents.view')?'<button class="bs-feature" onclick="openMyDocuments()">'+icon('<path d="M6 2h9l4 4v16H6zM14 2v5h5"/>')+'<span>My Documents</span></button>':'')+(can('notifications.view')?feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>'):'')+'</div>'+
        section('My Assigned Events',nextEvents.map(j=>row(j,'event')).join(''),'No events have been assigned to you yet.')+
        section('My Other Jobs',nextLegacy.map(j=>row(j,'legacy')).join(''),'No other jobs have been assigned to you.')+
        (can('portaloo.view')?section('My Portaloo Work',visiblePortaloo.slice(0,5).map(j=>row(j,'portaloo')).join(''),'No Portaloo work has been assigned to you.'):'');
@@ -793,7 +794,7 @@ function renderDash(){
        section('Upcoming Operations',nextEvents.map(j=>row(j,'event')).join('')+nextLegacy.slice(0,3).map(j=>row(j,'legacy')).join(''),'No active operational jobs.');
    }else{
      body='<div class="bs-kpis"><div class="bs-kpi"><strong>'+todayEvents.length+'</strong><span>Today on site</span></div><div class="bs-kpi"><strong>'+visibleLegacy.length+'</strong><span>Open jobs</span></div><div class="bs-kpi"><strong>'+visiblePortaloo.length+'</strong><span>Portaloo jobs</span></div></div>'+
-       '<div class="bs-feature-grid">'+feature('Event Jobs','events','<path d="M3 20 12 4l9 16H3Z"/>')+feature('Crew Schedule','crewManagement','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6"/>')+feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/>')+feature('Portaloos','portaloo','<rect x="5" y="3" width="14" height="18" rx="2"/>')+'</div>'+
+       '<div class="bs-feature-grid">'+feature('Event Jobs','events','<path d="M3 20 12 4l9 16H3Z"/>')+feature('Crew Schedule','staffCalendar','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6"/>')+feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/>')+feature('Portaloos','portaloo','<rect x="5" y="3" width="14" height="18" rx="2"/>')+'</div>'+
        section('Site & Event Jobs',nextEvents.map(j=>row(j,'event')).join('')+nextLegacy.slice(0,3).map(j=>row(j,'legacy')).join(''),'No active jobs to coordinate.');
    }
    d.innerHTML='<div class="bs-dashboard bs-role-workspace bs-role-'+role+'">'+
