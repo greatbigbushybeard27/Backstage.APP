@@ -42,3 +42,14 @@ A module being switched off must hide its navigation and UI without deleting its
 - Backstage now uses its own `backstage_app_data_v1` browser storage key, so it does not reuse the Regency app's local inventory or records.
 - The foundation has no active sign-in, Supabase or cloud-sync connection.
 - Portaloo units start with generic Unit 1 / Unit 2 / Unit 3 labels and no preloaded model inventory.
+
+
+## Commercial model and subscription architecture
+
+The confirmed product model is modular: Backstage Core includes Jobs & Events, Crew Management and Equipment & Stock. Dry Hire is included with Equipment and uses the shared equipment availability ledger. Portaloo Operations and Van Hire are optional paid modules. Crew, driver and casual users should have generous/free operational access; pricing should not meter every worker.
+
+The module registry entry for Dry Hire is planned at `dryHire`, with dependencies on Jobs and Equipment. Its manifest lives at `modules/dry-hire/manifest.json`.
+
+The current module selection in localStorage is only a development/runtime selection. It is not a commercial entitlement or security boundary. The current foundation remains local-only with no active sign-in, cloud sync or billing. Before launch, add tenant-scoped data ownership, authentication/membership, server-side entitlements, verified billing webhooks, database row-level security and audit logs.
+
+See [COMMERCIAL-AND-SUBSCRIPTION-ROADMAP.md](COMMERCIAL-AND-SUBSCRIPTION-ROADMAP.md) for proposed GBP price hypotheses, subscription architecture, Dry Hire workflow, data model, phases and launch acceptance criteria.
