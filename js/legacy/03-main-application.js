@@ -1968,6 +1968,49 @@ async function startScan(){stopScan();if(!window.Html5Qrcode){alert('QR scanner 
 function stopScan(){if(scanner){scanner.stop().catch(()=>{});scanner.clear().catch(()=>{});scanner=null}}
 window.addEventListener('error',e=>console.error('Backstage error:',e.message));
 setInterval(()=>{if(!document.getElementById('dashboard')?.classList.contains('hidden'))loadDashboardWeather()},600000);
+
+function seedBackstageDemoData(){
+ data.settings=data.settings||{};
+ if(data.settings.demoDataSeeded)return false;
+ const day=(offset)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().slice(0,10)};
+ const id=(p)=>makeId('demo_'+p);
+ const van1={id:id('van'),name:'DEMO Van 01 - Transit',registration:'DEMO 01',status:'Available',location:'Yard',frontTyrePressurePsi:55,rearTyrePressurePsi:65,demo:true};
+ const van2={id:id('van'),name:'DEMO Truck 02 - 7.5T',registration:'DEMO 02',status:'Available',location:'Yard',demo:true};
+ data.vans.push(van1,van2);
+ const eq=[
+  {id:id('eq'),name:'DEMO PA Speaker',asset:'DEMO-EQ-001',category:'Audio',totalQty:8,availableQty:8,allocations:[],status:'Available',location:'Warehouse',demo:true},
+  {id:id('eq'),name:'DEMO LED Uplighter',asset:'DEMO-EQ-002',category:'Lighting',totalQty:24,availableQty:24,allocations:[],status:'Available',location:'Warehouse',demo:true},
+  {id:id('eq'),name:'DEMO 16A Cable 10m',asset:'DEMO-EQ-003',category:'Power',totalQty:20,availableQty:20,allocations:[],status:'Available',location:'Warehouse',demo:true},
+  {id:id('eq'),name:'DEMO Barrier Section',asset:'DEMO-EQ-004',category:'Event Equipment',totalQty:30,availableQty:30,allocations:[],status:'Available',location:'Warehouse',demo:true}
+ ];
+ data.items.push(...eq);
+ const event=(name,offset,status,progress,userIds,vanIds,notes)=>{
+  const avId=id('job'),eventId=id('event');
+  data.jobs.push({id:avId,name,date:day(offset),onsiteDate:day(offset),endDate:day(offset+1),status:status==='Closed'?'Complete':'Open',progress,userIds,vanIds,what3words:'filled.count.soap',photo:'',demo:true});
+  data.events.push(ensureEventShape({id:eventId,name,date:day(offset),onsiteDate:day(offset),endDate:day(offset+1),status,progress,userIds,vanIds,what3words:'filled.count.soap',notes:'DEMO DATA - '+notes,customer:{name:'Demo Customer',company:'Backstage Test',phone:'',email:''},avJobId:avId,demo:true,sections:{marquee:[],portaloo:[],av:[{name:'DEMO PA Speaker',qty:4}],power:[{name:'DEMO 16A Cable 10m',qty:6}],furniture:[],paChillers:[]}}));
+  return {avId,eventId};
+ };
+ const ops=event('DEMO - Harbour Festival',2,'Booked','Picked',[],[van1.id],'New event booking for operations planning');
+ event('DEMO - Castle Marquee Build',1,'Booked','Loaded',['dev:supervisor','dev:warehouse'],[van2.id],'Supervisor site build and warehouse loading test');
+ event('DEMO - Festival Sound & Lighting',3,'On Site','Setup',['dev:driver','dev:crew'],[van1.id],'Assigned driver and crew job for personal workspace testing');
+ event('DEMO - Completed Test Event',-3,'Closed','Returned',[],[],'Completed job example for history and reporting');
+ data.portalooEquipment=data.portalooEquipment||[];
+ const wc1={id:id('wc'),name:'DEMO Portable Toilet 01',asset:'DEMO-WC-001',category:'Standard',location:'Yard',totalQty:1,availableQty:1,allocations:[],status:'Available',demo:true};
+ const wc2={id:id('wc'),name:'DEMO Portable Toilet 02',asset:'DEMO-WC-002',category:'Standard',location:'Yard',totalQty:1,availableQty:1,allocations:[],status:'Available',demo:true};
+ data.portalooEquipment.push(wc1,wc2);
+ data.portalooJobs=data.portalooJobs||[];
+ data.portalooJobs.push(
+  {id:id('portaloo'),name:'DEMO - Seafront Weekend Toilets',startDate:day(2),endDate:day(4),date:day(2),status:'Booked',userIds:['dev:driver','dev:crew'],vehicleIds:[van2.id],what3words:'filled.count.soap',customer:{name:'Demo Customer',company:'Backstage Test'},notes:'DEMO DATA - delivery, service and collection workflow',services:[],stockAllocations:{[wc1.id]:1},demo:true},
+  {id:id('portaloo'),name:'DEMO - Sports Ground Collection',startDate:day(1),endDate:day(1),date:day(1),status:'Delivered',userIds:['dev:driver'],vehicleIds:[van1.id],what3words:'index.home.raft',customer:{name:'Demo Sports Club',company:'Backstage Test'},notes:'DEMO DATA - collection workflow example',services:[],stockAllocations:{[wc2.id]:1},demo:true}
+ );
+ data.tasks=data.tasks||[];
+ data.tasks.push({id:id('task'),title:'DEMO - Pick and scan event equipment',name:'DEMO - Pick and scan event equipment',due:day(1),status:'Open',assignedRole:'warehouse',demo:true},{id:id('task'),title:'DEMO - Complete vehicle walkaround',name:'DEMO - Complete vehicle walkaround',due:day(1),status:'Open',assignedRole:'driver',demo:true});
+ data.settings.demoDataSeeded=true;
+ data.settings.demoDataSeededAt=new Date().toISOString();
+ return true;
+}
+
+seedBackstageDemoData();
 normalizeDataShape();persistMainData();render();
 initCloud();
 setTimeout(updateGoogleSyncUI,300);
