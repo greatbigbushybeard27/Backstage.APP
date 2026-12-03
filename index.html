@@ -2109,6 +2109,187 @@ body.light-theme .pwa-nav.bs-bottom-nav button.active{
 }
 body.light-theme .pwa-nav.bs-bottom-nav button .nav-icon svg{stroke:currentColor!important}
 
+
+/* BV1.5: application-wide DAY theme audit. Neutral surfaces, copper actions, readable semantic status colours. */
+body.light-theme{
+ --bs-bg:#f2eee8;--bs-surface:#f8f5f0;--bs-panel:#fffdfa;--bs-panel2:#f0e9e1;
+ --bs-line:#d8c9bb;--bs-ink:#211a15;--bs-muted:#71675f;
+ --backstage-bg:#f2eee8;--backstage-panel:#fffdfa;--backstage-border:#d8c9bb;
+ --backstage-text:#211a15;--backstage-muted:#71675f;--backstage-accent:#a96e43;
+}
+body.light-theme main,body.light-theme main>section,body.light-theme .page,
+body.light-theme #dashboard,body.light-theme #jobs,body.light-theme #events,
+body.light-theme #equipment,body.light-theme #vehicles,body.light-theme #portaloo,
+body.light-theme #crewManagement,body.light-theme #staffCalendar,
+body.light-theme #customers,body.light-theme #customerDirectory,
+body.light-theme #settings,body.light-theme #reports,body.light-theme #tasks,
+body.light-theme #notifications,body.light-theme #timesheets,body.light-theme #expenseClaims{
+ background:transparent!important;color:#211a15!important;
+}
+body.light-theme .card,body.light-theme [class*="-card"],body.light-theme [class*="-panel"],
+body.light-theme .job-summary,body.light-theme .manage-card,body.light-theme .manage-row,
+body.light-theme .eq-category,body.light-theme .eq-selected-panel,body.light-theme .eq-vehicle-card,
+body.light-theme .customer-card,body.light-theme .cust-picker-card,
+body.light-theme .hire-event-card,body.light-theme .portaloo-redesign-card,
+body.light-theme .bc-job-card,body.light-theme .job-doc,body.light-theme .task-card,
+body.light-theme .notification-card,body.light-theme .google-sync-card{
+ background:#fffdfa!important;color:#211a15!important;border-color:#d8c9bb!important;
+ box-shadow:0 2px 9px rgba(48,35,24,.06)!important;
+}
+body.light-theme h1,body.light-theme h2,body.light-theme h3,body.light-theme h4,
+body.light-theme h5,body.light-theme .job-summary-title,body.light-theme .portaloo-title,
+body.light-theme .manage-row-title,body.light-theme .job-doc-name,
+body.light-theme .eq-section-head h2,body.light-theme .bc-job-card strong,
+body.light-theme .bc-job-card h3,body.light-theme .bc-agenda-day h3{
+ color:#211a15!important;
+}
+body.light-theme p,body.light-theme small,body.light-theme label,
+body.light-theme .muted,body.light-theme .small,body.light-theme .sub,
+body.light-theme .manage-row-meta,body.light-theme .job-summary-sub,
+body.light-theme .portaloo-sub,body.light-theme .eq-section-head p{
+ color:#71675f!important;
+}
+/* Controls: prevent legacy dark-green/graphite button fills leaking into DAY mode. */
+body.light-theme button:not(.tf-compact):not(.tf-track):not(.pwa-nav button),
+body.light-theme .btn,body.light-theme .button{
+ background:#fffdfa!important;color:#292019!important;border:1px solid #d8c9bb!important;
+ box-shadow:0 1px 4px rgba(48,35,24,.05)!important;
+}
+body.light-theme button.primary,body.light-theme button.btn-primary,
+body.light-theme .eq-primary,body.light-theme .primary-action,
+body.light-theme .save-button,body.light-theme .create-button,
+body.light-theme .customer-directory button.add,
+body.light-theme .customer-directory .add-button{
+ background:#f2e4d8!important;color:#754a2c!important;border-color:#d5b69d!important;
+}
+body.light-theme button.secondary,body.light-theme .secondary{
+ background:#f1ece6!important;color:#40352d!important;border-color:#d8c9bb!important;
+}
+body.light-theme button.danger,body.light-theme .danger{
+ background:#f9e8e5!important;color:#9c3730!important;border-color:#e4b8b2!important;
+}
+/* Equipment category tiles and asset icons. */
+body.light-theme #equipment .eq-category,
+body.light-theme #equipment .equipment-category-buttons button,
+body.light-theme #equipment .eq-selected-panel,
+body.light-theme #equipment .eq-vehicle-card{
+ background:#fffdfa!important;color:#292019!important;border-color:#d8c9bb!important;
+}
+body.light-theme #equipment .eq-category.active{
+ background:#f5e9df!important;border-color:#bd865d!important;box-shadow:inset 3px 0 #bd865d!important;
+}
+body.light-theme #equipment .eq-category *,
+body.light-theme #equipment .eq-section-head *,
+body.light-theme #equipment .equipment-category-buttons button *{color:#292019!important}
+body.light-theme #equipment .eq-category small{color:#71675f!important}
+body.light-theme #equipment .eq-item-icon,body.light-theme #equipment .equipment-icon,
+body.light-theme #equipment .eq-icon,body.light-theme .equipment-item-icon,
+body.light-theme .asset-icon{
+ background:#f2e7dc!important;color:#9b6845!important;border-color:#e0cdbd!important;
+}
+body.light-theme #equipment .eq-item-icon svg,body.light-theme .equipment-icon svg,
+body.light-theme .eq-icon svg,body.light-theme .asset-icon svg{stroke:#9b6845!important}
+/* Dashboard shortcuts and KPI tiles. */
+body.light-theme #dashboard .bs-feature,body.light-theme #dashboard button.bs-feature{
+ background:linear-gradient(145deg,#fff 0%,#f5f0e9 100%)!important;
+ color:#292019!important;border:1px solid #d8c9bb!important;
+}
+body.light-theme #dashboard .bs-feature span,body.light-theme #dashboard button.bs-feature span{
+ color:#292019!important;text-shadow:none!important;
+}
+body.light-theme #dashboard .bs-feature svg{stroke:#a96e43!important}
+body.light-theme .bs-kpi{background:linear-gradient(145deg,#fff 0%,#f3ece4 100%)!important;border-color:#d8c9bb!important}
+body.light-theme .bs-kpi strong{color:#211a15!important}
+body.light-theme .bs-kpi span{color:#71675f!important}
+body.light-theme .bs-today-job{background:#fff!important;color:#211a15!important;border-color:#d8c9bb!important}
+body.light-theme .bs-today-job strong{color:#211a15!important}
+body.light-theme .bs-today-job small{color:#71675f!important}
+/* Calendar: replace black day rails and washed-out event titles with daylight cards. */
+body.light-theme .bc-agenda-day,body.light-theme .bc-smart-calendar .bc-agenda-day,
+body.light-theme .calendar-grid-redesign,body.light-theme .calendar-day,
+body.light-theme .calendar-grid,body.light-theme .calendar-weekday,
+body.light-theme .calendar-weekday-redesign,body.light-theme .bc-timeline,
+body.light-theme .bc-timeline-grid{
+ background:#fffdfa!important;color:#292019!important;border-color:#ded3c8!important;
+}
+body.light-theme .bc-agenda-day>header,body.light-theme .bc-smart-calendar .bc-agenda-day>header,
+body.light-theme .calendar-day-header,body.light-theme .calendar-grid-redesign .day-header{
+ background:#f0e8df!important;color:#292019!important;border-color:#d8c9bb!important;
+}
+body.light-theme .bc-job-card,body.light-theme .bc-smart-calendar .bc-job-card,
+body.light-theme .calendar-event,body.light-theme .calendar-event-bar,
+body.light-theme .calendar-event-card,body.light-theme .calendar-timeline-event{
+ background:#fff!important;color:#292019!important;border:1px solid #ded3c8!important;
+}
+body.light-theme .bc-job-card *,body.light-theme .bc-smart-calendar .bc-job-card *,
+body.light-theme .calendar-event *,body.light-theme .calendar-event-bar *,
+body.light-theme .calendar-event-card *,body.light-theme .calendar-timeline-event *{
+ color:#292019!important;text-shadow:none!important;
+}
+body.light-theme .bc-job-icon,body.light-theme .bc-smart-calendar .bc-job-icon{
+ background:#f1e5da!important;color:#8e5c3a!important;
+}
+body.light-theme .bc-job-status,body.light-theme .bc-all-day{
+ background:#eee8e1!important;color:#4f443b!important;
+}
+body.light-theme .bc-job-status.onsite,body.light-theme .bc-job-status.collect{
+ background:#e5f0e8!important;color:#285d3c!important;
+}
+body.light-theme .bc-job-status.closed{background:#ece8e4!important;color:#5f554d!important}
+body.light-theme .calendar-view-tabs button.active,
+body.light-theme .calendar-filters button.active{
+ background:#f2e4d8!important;color:#754a2c!important;border-color:#c99d7c!important;
+}
+body.light-theme .calendar-count.events{background:#f3e2e6!important;color:#8b4054!important}
+body.light-theme .calendar-count.vans{background:#e4edf4!important;color:#42657b!important}
+body.light-theme .calendar-count.portaloo{background:#e4eee7!important;color:#416c51!important}
+/* Customer directory and other dark-green legacy action groups. */
+body.light-theme #customers button,body.light-theme #customerDirectory button,
+body.light-theme .customer-directory button,body.light-theme .cust-directory button{
+ background:#fffdfa!important;color:#292019!important;border-color:#d8c9bb!important;
+}
+body.light-theme #customers button.primary,body.light-theme #customerDirectory button.primary,
+body.light-theme .customer-directory button.primary,body.light-theme .customer-directory .add-button{
+ background:#f2e4d8!important;color:#754a2c!important;border-color:#d5b69d!important;
+}
+body.light-theme .cust-card-fallback,body.light-theme .cust-card-initials,
+body.light-theme .cust-card-mini-avatar{
+ background:#f1e5da!important;color:#8e5c3a!important;
+}
+/* Header, notification bell and fixed navigation. */
+body.light-theme .bs-shell-header{background:rgba(255,253,250,.97)!important;color:#211a15!important}
+body.light-theme .bs-header-sub .header-status,
+body.light-theme .bs-header-sub .header-wind-status{background:transparent!important;color:#211a15!important}
+body.light-theme .bs-header-sub strong,body.light-theme .bs-header-sub small{color:#51473f!important}
+body.light-theme .bs-header-bell{background:#fffdfa!important;border-color:#d8c9bb!important}
+body.light-theme .bs-header-bell svg{stroke:#292019!important}
+body.light-theme .pwa-nav.bs-bottom-nav{background:#fffdfa!important;border-top:1px solid #d8c9bb!important}
+body.light-theme .pwa-nav.bs-bottom-nav button:not(.secondary){
+ background:transparent!important;color:#71675f!important;box-shadow:none!important;
+}
+body.light-theme .pwa-nav.bs-bottom-nav button.active{
+ background:#f2e4d8!important;color:#98613b!important;border-color:#d8c9bb!important;
+}
+body.light-theme .pwa-nav.bs-bottom-nav .nav-icon svg{stroke:currentColor!important}
+/* Forms, tables, modal/drawer surfaces and empty states. */
+body.light-theme input,body.light-theme select,body.light-theme textarea{
+ background:#fff!important;color:#292019!important;border-color:#d8c9bb!important;
+}
+body.light-theme table,body.light-theme th,body.light-theme td,
+body.light-theme .table-wrap,body.light-theme .data-table{
+ background:#fffdfa!important;color:#292019!important;border-color:#e1d7ce!important;
+}
+body.light-theme th{background:#f0e8df!important;color:#40352d!important}
+body.light-theme .modal-content,body.light-theme .modal-card,
+body.light-theme .drawer-content,body.light-theme #backstageMenuDrawer{
+ background:#fffdfa!important;color:#292019!important;border-color:#d8c9bb!important;
+}
+body.light-theme .empty-state,body.light-theme .bs-empty-note{
+ background:#fffdfa!important;color:#71675f!important;border-color:#d8c9bb!important;
+}
+body.light-theme .progress .step{background:#eee8e1!important;color:#5f554d!important}
+body.light-theme .progress .step.active{background:#f2e4d8!important;color:#754a2c!important;border-color:#c99d7c!important}
+
 </style>
 </body>
 </html>
