@@ -223,3 +223,13 @@ Dry Hire is now registered in core/module-registry.js and a planned manifest exi
 **Shared allocation foundation now implemented:** the legacy-compatible runtime resolves event, legacy job, Portaloo and Dry Hire sources through one date-range availability engine. It exposes `window.BackstageAllocationEngine`, initializes `data.dryHireBookings`, tracks allocation metadata and has focused test scenarios in `tests/equipment-allocation-engine.test.js`. The PWA cache is now v41.
 
 **Next recommended implementation:** build the Dry Hire booking and warehouse handover/return workflows on this shared API, then move reservations into an atomic tenant-scoped server transaction when the backend is introduced. The current browser implementation is not safe for simultaneous multi-user final-unit reservations and is not a production billing or security boundary.
+
+## 8. Online platform foundation decision (3 December 2026)
+
+The target hosting architecture is Cloudflare Pages + Backstage-owned domain + a dedicated Backstage Supabase project + GitHub deployment pipeline. Stripe Billing remains the candidate payment provider, subject to confirming Guernsey/UK merchant, tax and payout arrangements.
+
+The connected Supabase account currently contains Regency Events projects. These are not to be reused for Backstage customer data. Provision a separate Backstage project in the selected Supabase organization.
+
+The detailed platform baseline, tenant model, RLS/security requirements, environment strategy and migration sequence are documented in [ONLINE-PLATFORM-FOUNDATION.md](ONLINE-PLATFORM-FOUNDATION.md).
+
+Implementation order is tenant/auth foundations first, then tenant-aware data access, then server-side atomic equipment allocations and Dry Hire, then entitlements and billing. Do not introduce customer-facing registration or production data until cross-tenant isolation is verified.
