@@ -10,6 +10,7 @@
     crew:       { id: 'crew',       name: 'Crew Management',    group: 'people',     status: 'legacy', description: 'Crew profiles, scheduling and availability.' },
     timesheets: { id: 'timesheets',name: 'Timesheets & Pay',   group: 'people',     status: 'legacy', description: 'Hours, pay rates and timesheet exports.' },
     equipment:  { id: 'equipment', name: 'Equipment & Stock',  group: 'operations', status: 'planned',description: 'Track equipment, stock and allocations.' },
+    dryHire:    { id: 'dryHire',    name: 'Dry Hire',            group: 'operations', status: 'planned',description: 'Customer collection and return bookings using shared equipment stock.' },
     vehicles:   { id: 'vehicles',  name: 'Vehicle Management', group: 'transport',  status: 'planned',description: 'Manage fleet vehicles and assignments.' },
     vanHire:    { id: 'vanHire',   name: 'Van Hire',           group: 'transport',  status: 'planned',description: 'Manage vehicle hire bookings and agreements.' },
     portaloos:  { id: 'portaloos', name: 'Portaloo Management',group: 'operations', status: 'planned',description: 'Manage toilet hire and servicing.' },
