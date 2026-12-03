@@ -759,9 +759,9 @@ function renderDash(){
  const jobHtml=jobRows.map(j=>{const state=String(j.status||'Booked'),cls=/overdue/i.test(state)?'overdue':/setup/i.test(state)?'setup':'';const date=j.date||j.startDate||'';return '<button class="bs-today-job" onclick="showPage(\'events\')"><span><strong>'+esc(j.name||'Untitled job')+'</strong><small>'+esc(j.location||j.venue||'Location not set')+(date?' · '+esc(date):'')+'</small></span><span class="bs-job-state '+cls+'">'+esc(state)+'</span></button>'}).join('');
  const dateText=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
  const role=backstageRoleId();
- if(['supervisor','warehouse','driver','crew'].includes(role)){
-   const title={supervisor:'Site Operations',warehouse:'Warehouse & Stores',driver:'Driver Workspace',crew:'My Backstage'}[role];
-   const intro={supervisor:'Your jobs, crew coordination and site activity.',warehouse:'Equipment movements, picking and loading for upcoming jobs.',driver:'Your assigned deliveries, vehicles and site information.',crew:'Your shifts, assigned work and personal hours.'}[role];
+ if(['operations_manager','supervisor','warehouse','driver','crew'].includes(role)){
+   const title={operations_manager:'Operations Control',supervisor:'Site Operations',warehouse:'Warehouse & Stores',driver:'Driver Workspace',crew:'My Backstage'}[role];
+   const intro={operations_manager:'Your operational overview for jobs, people and equipment.',supervisor:'Your jobs, crew coordination and site activity.',warehouse:'Equipment movements, picking and loading for upcoming jobs.',driver:'Your assigned deliveries, vehicles and site information.',crew:'Your shifts, assigned work and personal hours.'}[role];
    const visibleLegacy=backstageVisibleLegacyJobs().filter(j=>getOperationalJobStatus(j).closed!==true);
    const visiblePortaloo=backstageVisiblePortalooJobs().filter(j=>j.status!=='Closed');
    const nextEvents=events.filter(j=>j.status!=='Closed').slice().sort((a,b)=>String(a.date||a.startDate||'').localeCompare(String(b.date||b.startDate||''))).slice(0,5);
@@ -773,7 +773,7 @@ function renderDash(){
    let body='';
    if(role==='crew'){
      body='<div class="bs-kpis"><div class="bs-kpi"><strong>'+events.filter(x=>x.status!=='Closed').length+'</strong><span>Assigned events</span></div><div class="bs-kpi"><strong>'+visibleLegacy.length+'</strong><span>Other jobs</span></div><div class="bs-kpi"><strong>'+visiblePortaloo.length+'</strong><span>Portaloo jobs</span></div></div>'+
-       '<div class="bs-feature-grid">'+(can('crew.hours.viewOwn')?feature('My Hours','hours','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/>'):'')+(can('documents.view')?feature('My Documents','crewEdit','<path d="M6 2h9l4 4v16H6zM14 2v5h5"/>'):'')+(can('notifications.view')?feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>'):'')+'</div>'+
+       '<div class="bs-feature-grid">'+(can('crew.hours.viewOwn')?feature('My Hours','hours','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/>'):'')+(can('documents.view')?'<button class="bs-feature" onclick="openMyDocuments()">'+icon('<path d="M6 2h9l4 4v16H6zM14 2v5h5"/>')+'<span>My Documents</span></button>':'')+(can('notifications.view')?feature('Notifications','notifications','<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>'):'')+'</div>'+
        section('My Assigned Events',nextEvents.map(j=>row(j,'event')).join(''),'No events have been assigned to you yet.')+
        section('My Other Jobs',nextLegacy.map(j=>row(j,'legacy')).join(''),'No other jobs have been assigned to you.')+
        section('My Portaloo Work',visiblePortaloo.slice(0,5).map(j=>row(j,'portaloo')).join(''),'No Portaloo work has been assigned to you.');
@@ -784,9 +784,13 @@ function renderDash(){
        section('Your Vehicles',assignedVans.map(v=>'<div class="bs-today-job"><span><strong>'+esc(v.name||'Vehicle')+'</strong><small>'+esc(v.registration||'Registration not recorded')+'</small></span><span class="bs-job-state">'+esc(v.status||v.availability||'Assigned')+'</span></div>').join(''),'No vehicles are currently assigned to your jobs.');
    }else if(role==='warehouse'){
      body='<div class="bs-kpis"><div class="bs-kpi"><strong>'+visibleLegacy.length+'</strong><span>Open jobs</span></div><div class="bs-kpi"><strong>'+equipmentOut+'</strong><span>Equipment out</span></div><div class="bs-kpi"><strong>'+items.length+'</strong><span>Equipment records</span></div></div>'+
-       '<div class="bs-feature-grid">'+feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/>')+feature('Jobs & Pick Lists','jobs','<path d="M3 20 12 4l9 16H3Z"/>')+(can('equipment.scan')?feature('Scan Equipment','equipment','<path d="M3 5V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/>'):'')+'</div>'+
+       '<div class="bs-feature-grid">'+feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/>')+feature('Jobs & Pick Lists','jobs','<path d="M3 20 12 4l9 16H3Z"/>')+(can('equipment.scan')?feature('Scan Equipment','scanner','<path d="M3 5V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/>'):'')+'</div>'+
        section('Upcoming Jobs',nextLegacy.map(j=>row(j,'legacy')).join('')+nextEvents.slice(0,3).map(j=>row(j,'event')).join(''),'No upcoming jobs found.')+
        section('Equipment Currently Out',equipmentRows.map(x=>'<div class="bs-today-job"><span><strong>'+esc(x.name||'Equipment item')+'</strong><small>'+esc(x.job||x.category||'Allocation recorded')+'</small></span><span class="bs-job-state">'+esc(x.status||'Out')+'</span></div>').join(''),'No equipment is currently marked as out.');
+   }else if(role==='operations_manager'){
+     body='<div class="bs-kpis"><div class="bs-kpi"><strong>'+events.filter(x=>x.status!=='Closed').length+'</strong><span>Active Events</span></div><div class="bs-kpi"><strong>'+visibleLegacy.length+'</strong><span>Open Jobs</span></div><div class="bs-kpi"><strong>'+equipmentOut+'</strong><span>Equipment Out</span></div><div class="bs-kpi"><strong>'+overdue+'</strong><span>Overdue</span></div></div>'+
+       '<div class="bs-feature-grid">'+feature('Event Jobs','events','<path d="M3 20 12 4l9 16H3Z"/>')+feature('Crew & Scheduling','crewManagement','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6"/>')+feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/>')+feature('Vehicles','vehicles','<path d="M2 7h13v11H2zM15 11h4l3 4v3h-7z"/>')+(can('reports.view')?feature('Reports','reportsData','<path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V9"/>'):'')+'</div>'+
+       section('Upcoming Operations',nextEvents.map(j=>row(j,'event')).join('')+nextLegacy.slice(0,3).map(j=>row(j,'legacy')).join(''),'No active operational jobs.');
    }else{
      body='<div class="bs-kpis"><div class="bs-kpi"><strong>'+todayEvents.length+'</strong><span>Today on site</span></div><div class="bs-kpi"><strong>'+visibleLegacy.length+'</strong><span>Open jobs</span></div><div class="bs-kpi"><strong>'+visiblePortaloo.length+'</strong><span>Portaloo jobs</span></div></div>'+
        '<div class="bs-feature-grid">'+feature('Event Jobs','events','<path d="M3 20 12 4l9 16H3Z"/>')+feature('Crew Schedule','crewManagement','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6"/>')+feature('Equipment','equipment','<rect x="3" y="5" width="18" height="14" rx="2"/>')+feature('Portaloos','portaloo','<rect x="5" y="3" width="14" height="18" rx="2"/>')+'</div>'+
@@ -796,7 +800,6 @@ function renderDash(){
      '<div class="bs-welcome"><div><div class="eyebrow">'+esc(title.toUpperCase())+'</div><h1>Good '+(new Date().getHours()<12?'Morning':new Date().getHours()<18?'Afternoon':'Evening')+', '+esc((currentUser()?.name||'Team').split(/\\s+/)[0])+'</h1><p>'+intro+'</p></div><div class="bs-welcome-date">'+dateText+'</div></div>'+body+
      (role==='supervisor'?'<div id="dashboardCalendar"></div>':'')+'<div id="dashboardActivityList" class="bs-dashboard-weather-hidden"></div></div>';
    if(role==='supervisor')renderDashboardCalendar();
-   renderDashboardActivity();
    return;
  }
  d.innerHTML='<div class="bs-dashboard">'+
