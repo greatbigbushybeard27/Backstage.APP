@@ -2,7 +2,7 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'backstage-pwa-modular-v40';
+const CACHE_NAME = 'backstage-pwa-modular-v41';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
