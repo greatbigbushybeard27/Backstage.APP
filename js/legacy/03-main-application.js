@@ -1999,10 +1999,12 @@ function seedBackstageDemoData(){
  const wc2={id:id('wc'),name:'DEMO Portable Toilet 02',asset:'DEMO-WC-002',category:'Standard',location:'Yard',totalQty:1,availableQty:1,allocations:[],status:'Available',demo:true};
  data.portalooEquipment.push(wc1,wc2);
  data.portalooJobs=data.portalooJobs||[];
- data.portalooJobs.push(
-  {id:id('portaloo'),name:'DEMO - Seafront Weekend Toilets',startDate:day(2),endDate:day(4),date:day(2),status:'Booked',userIds:['dev:driver','dev:crew'],vehicleIds:[van2.id],what3words:'filled.count.soap',customer:{name:'Demo Customer',company:'Backstage Test'},notes:'DEMO DATA - delivery, service and collection workflow',services:[],stockAllocations:{[wc1.id]:1},demo:true},
-  {id:id('portaloo'),name:'DEMO - Sports Ground Collection',startDate:day(1),endDate:day(1),date:day(1),status:'Delivered',userIds:['dev:driver'],vehicleIds:[van1.id],what3words:'index.home.raft',customer:{name:'Demo Sports Club',company:'Backstage Test'},notes:'DEMO DATA - collection workflow example',services:[],stockAllocations:{[wc2.id]:1},demo:true}
- );
+ const portalooDemoJobs=[
+  {id:id('portaloo'),name:'DEMO - Seafront Weekend Toilets',startDate:day(2),endDate:day(4),nextServiceDate:'',serviceStartedAt:'',serviceEndedAt:'',rolling:false,status:'Booked',unit1:1,unit2:0,unit3:0,unit1Name:portalooTypes()[0],unit2Name:portalooTypes()[1],unit3Name:portalooTypes()[2],userIds:['dev:driver','dev:crew'],vehicleIds:[van2.id],what3words:'filled.count.soap',location:'Seafront',customer:{name:'Demo Customer',company:'Backstage Test',phone:'',email:''},notes:'DEMO DATA - delivery, service and collection workflow',services:[],stockAllocations:{},demo:true},
+  {id:id('portaloo'),name:'DEMO - Sports Ground Collection',startDate:day(1),endDate:day(1),nextServiceDate:'',serviceStartedAt:'',serviceEndedAt:'',rolling:false,status:'Delivered',unit1:0,unit2:1,unit3:0,unit1Name:portalooTypes()[0],unit2Name:portalooTypes()[1],unit3Name:portalooTypes()[2],userIds:['dev:driver'],vehicleIds:[van1.id],what3words:'index.home.raft',location:'Sports Ground',customer:{name:'Demo Sports Club',company:'Backstage Test',phone:'',email:''},notes:'DEMO DATA - collection workflow example',services:[],stockAllocations:{},demo:true}
+ ];
+ portalooDemoJobs.forEach((j,i)=>{data.portalooJobs.push(j);const stock=i===0?{[wc1.id]:1}:{[wc2.id]:1};if(typeof applyPortalooJobStock==='function')applyPortalooJobStock(j,stock);else j.stockAllocations=stock;});
+ eq[0].allocations=[{jobId:ops.avId,qty:4,date:day(2),returned:false}];eq[0].availableQty=4;eq[0].status='On Job';eq[1].allocations=[{jobId:ops.avId,qty:6,date:day(2),returned:false}];eq[1].availableQty=18;eq[1].status='On Job';
  data.tasks=data.tasks||[];
  data.tasks.push({id:id('task'),title:'DEMO - Pick and scan event equipment',name:'DEMO - Pick and scan event equipment',due:day(1),status:'Open',assignedRole:'warehouse',demo:true},{id:id('task'),title:'DEMO - Complete vehicle walkaround',name:'DEMO - Complete vehicle walkaround',due:day(1),status:'Open',assignedRole:'driver',demo:true});
  data.settings.demoDataSeeded=true;
