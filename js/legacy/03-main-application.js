@@ -110,8 +110,8 @@ function allocationSource(a){
  const job=(data.jobs||[]).find(z=>String(z.id)===id);if(job)return {type:'job',record:job};
  return {type:a?.sourceType||'legacy',record:null};
 }
-function allocationDate(a){const source=allocationSource(a).record;return a.date||source?.date||source?.startDate||source?.collectionDate||''}
-function allocationEndDate(a){const source=allocationSource(a).record;return a.endDate||source?.endDate||source?.returnDate||source?.dueBackDate||allocationDate(a)}
+function allocationDate(a){const source=allocationSource(a).record;return source?.date||source?.startDate||source?.collectionDate||a.date||''}
+function allocationEndDate(a){const source=allocationSource(a).record;return source?.endDate||source?.returnDate||source?.dueBackDate||a.endDate||allocationDate(a)}
 function allocationIsActive(a){
  if(a?.status&&['released','cancelled','returned','complete','closed'].includes(String(a.status).toLowerCase()))return false;
  const source=allocationSource(a),record=source.record;if(!record)return String(a?.jobId)==='legacy';
