@@ -2036,6 +2036,79 @@ body.light-theme .progress .step.active{background:#292019!important;color:#fff!
  body.light-theme .bs-feature,body.light-theme .bs-kpi,body.light-theme .bs-today-job{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 }
 
+
+/* V38: resolve legacy high-specificity dark button rules in DAY mode */
+body.light-theme button:not(.secondary):not(.danger):not(.tf-compact):not(.tf-track),
+body.light-theme #dashboard button.bs-feature,
+body.light-theme #dashboard .bs-feature,
+body.light-theme button.bs-today-job,
+body.light-theme #equipment .eq-category,
+body.light-theme #equipment .equipment-category-buttons button,
+body.light-theme #equipment .eq-primary,
+body.light-theme #equipment .eq-head-actions button,
+body.light-theme #equipment .eq-selected-panel button,
+body.light-theme #equipment .eq-vehicle-card button,
+body.light-theme #jobs button,
+body.light-theme #vehicles button,
+body.light-theme #portaloo button{
+ background:#fffdfa!important;
+ color:#292019!important;
+ border-color:#d8c6b5!important;
+ box-shadow:0 2px 8px rgba(54,38,25,.07)!important;
+}
+body.light-theme #dashboard button.bs-feature,
+body.light-theme #dashboard .bs-feature{
+ background:linear-gradient(145deg,#fff 0%,#f5f0e9 100%)!important;
+ color:#292019!important;
+ border:1px solid #d8c6b5!important;
+}
+body.light-theme #dashboard button.bs-feature span,
+body.light-theme #dashboard .bs-feature span{
+ color:#292019!important;
+ text-shadow:none!important;
+}
+body.light-theme #dashboard button.bs-feature svg,
+body.light-theme #dashboard .bs-feature svg{stroke:#a96e43!important;color:#a96e43!important}
+body.light-theme button.bs-today-job,
+body.light-theme #dashboard button.bs-today-job{
+ background:#fff!important;color:#211a15!important;border-left:4px solid #c88755!important;
+}
+body.light-theme button.bs-today-job strong,
+body.light-theme button.bs-today-job small{color:#211a15!important}
+body.light-theme #equipment .eq-category,
+body.light-theme #equipment .equipment-category-buttons button{
+ background:#fffdfa!important;color:#292019!important;border:1px solid #d8c6b5!important;
+}
+body.light-theme #equipment .eq-category.active{
+ background:#f4e9df!important;border-color:#b8794b!important;box-shadow:inset 3px 0 #b8794b!important;
+}
+body.light-theme #equipment .eq-category *,
+body.light-theme #equipment .equipment-category-buttons button *{color:#292019!important}
+body.light-theme #equipment .eq-category small{color:#74695f!important}
+body.light-theme #equipment .eq-selected-panel,
+body.light-theme #equipment .eq-vehicle-card{
+ background:#fffdfa!important;color:#211a15!important;border-color:#d8c6b5!important;
+}
+body.light-theme #equipment .eq-primary{
+ background:#f4e9df!important;color:#754a2c!important;border-color:#d8b99e!important;
+}
+body.light-theme .bs-header-main button.bs-header-bell,
+body.light-theme button.bs-header-bell{
+ background:#fffdfa!important;color:#292019!important;border:1px solid #d8c6b5!important;
+}
+body.light-theme .bs-header-main button.bs-header-bell svg,
+body.light-theme button.bs-header-bell svg{stroke:#292019!important}
+body.light-theme button.secondary{
+ background:#f2eee8!important;color:#292019!important;border-color:#d8c6b5!important;
+}
+body.light-theme .pwa-nav.bs-bottom-nav button:not(.secondary){
+ background:transparent!important;color:#6e665f!important;box-shadow:none!important;
+}
+body.light-theme .pwa-nav.bs-bottom-nav button.active{
+ background:#f4e9df!important;color:#98613b!important;border-color:#d8c6b5!important;
+}
+body.light-theme .pwa-nav.bs-bottom-nav button .nav-icon svg{stroke:currentColor!important}
+
 </style>
 </body>
 </html>
