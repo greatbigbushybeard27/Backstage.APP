@@ -220,4 +220,6 @@ The repository already has a module registry, loader, module manifests and a doc
 
 Dry Hire is now registered in core/module-registry.js and a planned manifest exists at modules/dry-hire/manifest.json. This planning change has not implemented subscription, authentication, Stripe or tenant backend functionality.
 
-**Next recommended implementation:** define and review tenant-scoped data contracts and the shared equipment allocation ledger before connecting authentication or payment processing. This avoids bolting commercial features onto a single-company/local-storage data model.
+**Shared allocation foundation now implemented:** the legacy-compatible runtime resolves event, legacy job, Portaloo and Dry Hire sources through one date-range availability engine. It exposes `window.BackstageAllocationEngine`, initializes `data.dryHireBookings`, tracks allocation metadata and has focused test scenarios in `tests/equipment-allocation-engine.test.js`. The PWA cache is now v41.
+
+**Next recommended implementation:** build the Dry Hire booking and warehouse handover/return workflows on this shared API, then move reservations into an atomic tenant-scoped server transaction when the backend is introduced. The current browser implementation is not safe for simultaneous multi-user final-unit reservations and is not a production billing or security boundary.
