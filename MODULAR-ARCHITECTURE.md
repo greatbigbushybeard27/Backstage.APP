@@ -53,3 +53,12 @@ The module registry entry for Dry Hire is planned at `dryHire`, with dependencie
 The current module selection in localStorage is only a development/runtime selection. It is not a commercial entitlement or security boundary. The current foundation remains local-only with no active sign-in, cloud sync or billing. Before launch, add tenant-scoped data ownership, authentication/membership, server-side entitlements, verified billing webhooks, database row-level security and audit logs.
 
 See [COMMERCIAL-AND-SUBSCRIPTION-ROADMAP.md](COMMERCIAL-AND-SUBSCRIPTION-ROADMAP.md) for proposed GBP price hypotheses, subscription architecture, Dry Hire workflow, data model, phases and launch acceptance criteria.
+
+
+## Shared equipment allocation foundation
+
+The legacy-compatible allocation functions now resolve event jobs, legacy jobs, Portaloo bookings and Dry Hire bookings against one shared availability calculation. New code can use `window.BackstageAllocationEngine` for inventory, date-range availability, reserve, release and allocation inspection. The supported stock collections include general equipment, Portaloo equipment, furniture, power, PA chillers and marquee equipment.
+
+Dry Hire bookings are initialized as an empty array for existing local data. Allocation dates follow the current source booking dates, and released/returned/cancelled allocations no longer consume stock. This remains a local compatibility implementation; production multi-user reservations must become atomic server-side transactions.
+
+See [core/EQUIPMENT-ALLOCATION-ENGINE.md](core/EQUIPMENT-ALLOCATION-ENGINE.md) and run `node tests/equipment-allocation-engine.test.js` for the focused test scenarios.
