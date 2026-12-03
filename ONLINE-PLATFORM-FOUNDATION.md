@@ -88,7 +88,7 @@ Do not bulk upload local browser data into a shared production tenant without ex
 
 ## Decisions still required before provisioning
 
-- Confirm the Supabase organization in which the separate Backstage project should be created.
+- Create a separate Supabase organization for Backstage. Do not create Backstage projects inside the Regency Events App organization. The Backstage organization should have its own billing and project ownership.
 - Choose the initial Backstage domain after checking availability and ownership.
 - Confirm the billing merchant entity and payment/tax arrangements for Guernsey/UK.
 - Confirm whether the current Backstage repository should deploy to Cloudflare Pages as the first hosted preview.
@@ -105,3 +105,10 @@ Do not bulk upload local browser data into a shared production tenant without ex
 - Private files cannot be accessed across tenants.
 - Backup restoration and tenant data export/deletion are tested.
 - Production secrets are not present in source control or client bundles.
+
+
+## 9. Confirmed separation decision
+
+Regency Events and Backstage must be separated at Supabase organization level, not merely by creating another project in the existing Regency organization. Backstage must have its own Supabase organization, billing relationship, projects, databases, Auth users/configuration, Storage and secrets. Do not provision Backstage resources under the Regency Events App organization.
+
+The connected Supabase account currently exposes only the Regency Events App organization. Organization creation is not available through the connected Supabase actions in this session. The owner must create the new Backstage organization in the Supabase dashboard, then connect/authorize it so the Backstage project can be provisioned there.
