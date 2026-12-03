@@ -1970,6 +1970,72 @@ nav.pwa-nav.bs-bottom-nav button.active{background:color-mix(in srgb,var(--bs-ac
   fill:none!important;
 }
 #equipment button svg{color:var(--bs-accent,#c88755)!important}
+
+/* V37: coherent Backstage daylight palette. Keep the copper identity, but remove dark-mode surfaces and low-contrast text from light mode. */
+body.light-theme,body.light-theme main,body.light-theme #app,body.light-theme #dashboard,body.light-theme #events,body.light-theme #equipment,body.light-theme #vehicles,body.light-theme #jobs,body.light-theme #portaloo{
+ background:var(--bs-bg,#f2eee8)!important;color:var(--bs-ink,#181513)!important;
+}
+body.light-theme main>section{background:transparent!important;color:var(--bs-ink,#181513)!important}
+body.light-theme #dashboard .bs-dashboard,body.light-theme .bs-dashboard{
+ background:transparent!important;color:var(--bs-ink,#181513)!important;
+}
+body.light-theme .bs-welcome h1,body.light-theme .bs-welcome p,body.light-theme .bs-section-head h2,
+body.light-theme .bs-dashboard h1,body.light-theme .bs-dashboard h2,body.light-theme .bs-dashboard h3{
+ color:var(--bs-ink,#181513)!important;
+}
+body.light-theme .bs-kpi{
+ background:linear-gradient(145deg,#fff 0%,#f4eee7 100%)!important;
+ border-color:#d8c6b5!important;box-shadow:0 2px 8px rgba(54,38,25,.07)!important;
+ color:#211a15!important;
+}
+body.light-theme .bs-kpi strong{color:#211a15!important}
+body.light-theme .bs-kpi span{color:#6e6258!important}
+body.light-theme .bs-feature-grid .bs-feature,
+body.light-theme .bs-dashboard .bs-feature,
+body.light-theme button.bs-feature{
+ background:linear-gradient(145deg,#fff 0%,#f5f0e9 100%)!important;
+ border:1px solid #d8c6b5!important;color:#292019!important;
+ box-shadow:0 2px 8px rgba(54,38,25,.07)!important;
+}
+body.light-theme .bs-feature:before{background:radial-gradient(ellipse at 50% 0%,rgba(200,135,85,.13),transparent 68%)!important}
+body.light-theme .bs-feature svg{stroke:#a96e43!important}
+body.light-theme .bs-feature span{color:#292019!important}
+body.light-theme .bs-today-job{
+ background:#fff!important;color:#211a15!important;border-color:#ded3c8!important;
+ box-shadow:0 2px 8px rgba(54,38,25,.06)!important;
+}
+body.light-theme .bs-today-job strong{color:#211a15!important}
+body.light-theme .bs-today-job small{color:#74695f!important}
+body.light-theme .bs-job-state{background:#e4f0e7!important;color:#28613b!important}
+body.light-theme .bs-job-state.setup{background:#e7edf5!important;color:#365575!important}
+body.light-theme .bs-job-state.overdue{background:#f8e6e4!important;color:#a43d37!important}
+body.light-theme .bs-empty-note{background:#fff!important;color:#74695f!important;border-color:#d8c6b5!important}
+body.light-theme .bs-text-link{color:#98613b!important}
+body.light-theme .card,body.light-theme .job-summary,body.light-theme .create-card,
+body.light-theme .eq-category,body.light-theme .eq-selected-panel,body.light-theme .eq-vehicle-card,
+body.light-theme .job-summary,.light-theme .job-summary{
+ background:#fff!important;color:#211a15!important;border-color:#ded3c8!important;
+ box-shadow:0 3px 12px rgba(54,38,25,.06)!important;
+}
+body.light-theme .job-summary *,body.light-theme .card *{--bs-ink:#211a15}
+body.light-theme .job-summary h1,body.light-theme .job-summary h2,body.light-theme .job-summary h3,
+body.light-theme .card h1,body.light-theme .card h2,body.light-theme .card h3,
+body.light-theme .eq-selected-panel h1,body.light-theme .eq-selected-panel h2{color:#211a15!important}
+body.light-theme .job-summary .muted,body.light-theme .card .muted,
+body.light-theme .job-summary .small,body.light-theme .card .small{color:#74695f!important}
+body.light-theme .bs-header-main #backstageMenuButton{color:#426653!important;background:#f5f7f4!important;border:1px solid #e1e7e1!important}
+body.light-theme .bs-header-bell{background:#fff!important;border:1px solid #d8c6b5!important}
+body.light-theme .bs-header-bell svg{stroke:#292019!important}
+body.light-theme .pwa-nav.bs-bottom-nav{background:#fffdfa!important;border-top:1px solid #d8c6b5!important;box-shadow:0 -4px 16px rgba(54,38,25,.08)!important}
+body.light-theme .pwa-nav.bs-bottom-nav button{color:#6e665f!important}
+body.light-theme .pwa-nav.bs-bottom-nav button.active{background:#f4e9df!important;border-color:#d8c6b5!important;color:#98613b!important}
+body.light-theme input,body.light-theme select,body.light-theme textarea{background:#fff!important;color:#211a15!important;border-color:#d8cfc5!important}
+body.light-theme .progress .step{background:#eee8e1!important;color:#5f554d!important}
+body.light-theme .progress .step.active{background:#292019!important;color:#fff!important}
+@media(prefers-reduced-motion:no-preference){
+ body.light-theme .bs-feature,body.light-theme .bs-kpi,body.light-theme .bs-today-job{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+}
+
 </style>
 </body>
 </html>
