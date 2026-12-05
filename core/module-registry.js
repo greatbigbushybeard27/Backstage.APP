@@ -11,6 +11,8 @@
     timesheets: { id: 'timesheets',name: 'Timesheets & Pay',   group: 'people',     status: 'legacy', description: 'Hours, pay rates and timesheet exports.' },
     equipment:  { id: 'equipment', name: 'Equipment & Stock',  group: 'operations', status: 'planned',description: 'Track equipment, stock and allocations.' },
     dryHire:    { id: 'dryHire',    name: 'Dry Hire',            group: 'operations', status: 'active',description: 'Customer collection and return bookings using shared equipment stock.' },
+    pricing:    { id: 'pricing',    name: 'Pricing & Rate Cards', group: 'finance',     status: 'active',description: 'Central equipment, labour, service rates and VAT settings.' },
+    invoicing:  { id: 'invoicing',  name: 'Invoicing',            group: 'finance',     status: 'planned',description: 'Quotes, invoices, payment tracking and tax snapshots.' },
     vehicles:   { id: 'vehicles',  name: 'Vehicle Management', group: 'transport',  status: 'planned',description: 'Manage fleet vehicles and assignments.' },
     vanHire:    { id: 'vanHire',   name: 'Van Hire',           group: 'transport',  status: 'planned',description: 'Manage vehicle hire bookings and agreements.' },
     portaloos:  { id: 'portaloos', name: 'Portaloo Management',group: 'operations', status: 'planned',description: 'Manage toilet hire and servicing.' },

@@ -2,7 +2,7 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'krakon-pwa-modular-v43';
+const CACHE_NAME = 'krakon-pwa-pricing-v1';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
@@ -74,6 +74,9 @@ function addBackstageScripts(html) {
   const scripts = [];
   if (!html.includes('equipment-profiles.js')) {
     scripts.push('<script src="./equipment-profiles.js"></script>');
+  }
+  if (!html.includes('42-krakon-pricing.js')) {
+    scripts.push('<script src="./js/legacy/42-krakon-pricing.js?v=1.0.0"></script>');
   }
   if (!html.includes('equipment-qr-labels.js')) {
     scripts.push('<script src="./equipment-qr-labels.js"></script>');
