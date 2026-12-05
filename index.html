@@ -14,9 +14,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Backstage">
+<meta name="apple-mobile-web-app-title" content="KRAKON">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Backstage</title>
+<title>KRAKON | Operations Platform</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f3f4f6;color:#111827}
@@ -1196,12 +1196,28 @@ body.light-theme .menu-drawer-head{border-bottom-color:var(--bs-border)!importan
 #settings .bs-mode-row button{width:auto;min-width:125px}
 @media(max-width:600px){#settings .bs-theme-grid{grid-template-columns:1fr}#settings .bs-theme-preview{height:92px}#settings .bs-mode-row{align-items:flex-start;flex-direction:column}#settings .bs-mode-row button{width:100%}}
 </style>
+
+<style id="krakon-brand-v1">
+:root{--backstage-green:#d97832!important;--backstage-green-dark:#a94f1c!important;--bs-accent:#d97832!important;--bs-accent2:#f0a064!important;--bs-line:#49382d!important;--bs-icon-green:#d97832!important}
+body{--backstage-green:#d97832;--backstage-green-dark:#a94f1c}
+.bs-brand{gap:10px!important;letter-spacing:3.5px!important;font-weight:900!important}
+.bs-brand-mark{display:block!important;width:37px!important;height:37px!important;object-fit:contain!important;font-size:0!important;line-height:0!important;letter-spacing:0!important;transform:none!important;text-shadow:none!important}
+.bs-shell-header{border-bottom-color:#d97832!important}
+.bs-header-main{border-bottom-color:#49382d!important}
+.bs-header-main #backstageMenuButton{color:#d97832!important}
+button:not(.secondary):not(.menu-drawer-close){background:#d97832;color:#130d08}
+button:not(.secondary):not(.menu-drawer-close):hover{background:#b65d27}
+.step.active,.job-progress-fill{background:#d97832!important}
+.pwa-nav{border-top-color:#d97832!important}
+.pwa-nav button.active,.pwa-nav button.active .nav-icon .bs-icon{color:#f0a064!important;border-color:#d97832!important;filter:drop-shadow(0 0 4px #d9783255)}
+.asset-id{border-left-color:#d97832!important}
+</style>
 </head>
 <body>
 <header class="bs-shell-header">
  <div class="bs-header-main">
   <button id="backstageMenuButton" type="button" aria-label="Open menu" title="Open menu" onclick="toggleBackstageMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg></button>
-  <div class="bs-brand"><span class="bs-brand-mark">B</span><span>BACKSTAGE</span></div>
+  <div class="bs-brand"><img class="bs-brand-mark" src="./assets/krakon-emblem.svg" alt=""><span>KRAKON</span></div>
   <button class="bs-header-bell" type="button" aria-label="Notifications" onclick="showPage('notifications')"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bsHeaderNotificationBadge" class="hidden">0</span></button>
  </div>
  <div class="bs-header-sub">
@@ -1212,7 +1228,7 @@ body.light-theme .menu-drawer-head{border-bottom-color:var(--bs-border)!importan
 </header>
 <div id="backstageMenuOverlay" onclick="closeBackstageMenu()"></div>
 <aside id="backstageMenuDrawer" aria-label="Main navigation" aria-hidden="true">
- <div class="menu-drawer-head"><div><strong>Backstage</strong><small>Event Management</small></div><button class="menu-drawer-close secondary" onclick="closeBackstageMenu()" aria-label="Close menu">×</button></div>
+ <div class="menu-drawer-head"><div><strong>KRAKON</strong><small>Operations Platform</small></div><button class="menu-drawer-close secondary" onclick="closeBackstageMenu()" aria-label="Close menu">×</button></div>
  <div class="menu-drawer-label">MANAGEMENT</div>
  <button class="menu-drawer-link" data-page="equipment" onclick="menuShowPage('equipment')"><span class="menu-icon">📦</span>Equipment</button>
  <button class="menu-drawer-link" data-page="vehicles" onclick="menuShowPage('vehicles')"><span class="menu-icon">🚐</span>Vehicles</button>
@@ -1230,7 +1246,7 @@ body.light-theme .menu-drawer-head{border-bottom-color:var(--bs-border)!importan
  <div class="menu-drawer-label">DASHBOARD TOOLS</div>
  <div class="card dashboard-weather-card" style="margin:8px 0;padding:12px"><div class="section-head"><div><b>🌬️ Guernsey Weather</b><div id="weatherUpdated" class="small">Loading…</div></div></div><div id="dashboardWeather"><div class="weather-loading">Loading live weather…</div></div></div>
  <div class="card dashboard-activity-card" style="margin:8px 0;padding:12px"><div class="section-head"><b>📋 Recent Activity</b><button class="secondary" onclick="menuShowPage('activity')">Open</button></div><div id="dashboardActivityList"></div></div>
-<div id="backstage-app-version" data-release="Backstage Foundation v0.1.0" style="margin:18px 8px 4px;padding:12px 4px 4px;border-top:1px solid #20352a;color:#82958b;font-size:11px;letter-spacing:.7px;text-align:center">Backstage Foundation v0.1.0</div>
+<div id="backstage-app-version" data-release="KRAKON Operations Platform v0.1.0" style="margin:18px 8px 4px;padding:12px 4px 4px;border-top:1px solid #20352a;color:#82958b;font-size:11px;letter-spacing:.7px;text-align:center">Backstage Foundation v0.1.0</div>
 </aside>
 <main>
 <section id="dashboard"></section>
