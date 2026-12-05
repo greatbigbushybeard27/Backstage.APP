@@ -2,7 +2,7 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'krakon-pwa-modular-v42';
+const CACHE_NAME = 'krakon-pwa-modular-v43';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
@@ -45,6 +45,8 @@ const CORE = [
   "./equipment-qr-labels.js",
   "./manifest.webmanifest",
   "./assets/krakon-emblem.svg",
+  "./assets/krakon-wordmark-dark.svg",
+  "./assets/krakon-wordmark-light.svg",
   ];
 
 self.addEventListener('install', event => {
