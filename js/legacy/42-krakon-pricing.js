@@ -5,6 +5,21 @@
 (function (global) {
   'use strict';
   const KEY = 'krakonPricing';
+  const style=document.createElement('style');
+  style.id='krakon-pricing-styles';
+  style.textContent=`
+  .kr-pricing-page{display:grid;gap:16px;max-width:1200px;margin:0 auto}
+  .kr-pricing-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .kr-pricing-kpis>div{background:var(--bs-panel, #202020);border:1px solid var(--bs-border,#393939);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:5px}
+  .kr-pricing-kpis b{font-size:23px;color:var(--bs-text,#fff)}.kr-pricing-kpis span,.kr-rate-row small{font-size:12px;color:var(--bs-muted,#999)}
+  .kr-rate-table{width:100%;overflow-x:auto}.kr-rate-head,.kr-rate-row{display:grid;grid-template-columns:minmax(170px,2fr) 85px repeat(3,minmax(75px,.8fr)) 85px 65px;gap:10px;align-items:center;min-width:760px;padding:12px;border-bottom:1px solid var(--bs-border,#393939)}
+  .kr-rate-head{font-size:10px;letter-spacing:.08em;color:var(--bs-muted,#999);font-weight:700}.kr-rate-row>div{display:flex;flex-direction:column;gap:4px}.kr-rate-row>span{font-size:13px}.kr-rate-row small{line-height:1.4}.kr-edit{padding:7px 10px}
+  .kr-search{max-width:230px}.kr-vat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kr-vat-grid label,.kr-pricing-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--bs-muted,#aaa)}.kr-vat-grid input,.kr-pricing-form input,.kr-pricing-form select,.kr-pricing-form textarea{width:100%;box-sizing:border-box}.kr-vat-toggle{grid-column:1/-1;flex-direction:row!important;align-items:center}.kr-vat-toggle input{width:auto}.kr-vat-state{font-size:12px;border:1px solid var(--bs-border,#444);border-radius:20px;padding:6px 10px;color:var(--bs-muted,#aaa)}.kr-wide{grid-column:1/-1}
+  @media(max-width:650px){.kr-pricing-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.kr-pricing-kpis>div{padding:11px}.kr-pricing-kpis b{font-size:17px}.kr-pricing-kpis span{font-size:10px}.kr-vat-grid{grid-template-columns:1fr}.kr-search{max-width:100%;width:100%}.kr-pricing-page .section-head{align-items:flex-start;flex-wrap:wrap}}
+  body.light-theme .kr-pricing-kpis>div{background:var(--bs-panel,#fff);border-color:var(--bs-border,#ddd)}
+  `;
+  document.head.appendChild(style);
+
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => '£' + (Number(value) || 0).toFixed(2);
   function state() {
