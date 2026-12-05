@@ -1216,12 +1216,67 @@ button:not(.secondary):not(.menu-drawer-close):hover{background:#b65d27}
 .kh-page{max-width:1180px;margin:auto;padding:16px}.kh-page h1{margin:0;font-size:25px}.kh-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.kh-kpis>div{background:var(--bs-panel);border:1px solid var(--bs-line);border-radius:13px;padding:14px}.kh-kpis strong{display:block;font-size:22px;color:var(--bs-accent)}.kh-kpis span{font-size:12px;color:var(--bs-muted)}.kh-booking-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kh-booking{background:var(--bs-panel);border:1px solid var(--bs-line);border-radius:15px;padding:15px;min-width:0}.kh-booking-head{display:flex;justify-content:space-between;gap:10px}.kh-booking-head h3{margin:3px 0}.kh-booking-head p,.kh-booking-head small{margin:0;color:var(--bs-muted);font-size:12px}.kh-status{height:max-content;padding:5px 9px;border-radius:20px;background:#36302b;color:#e8c4a7;font-size:11px;font-weight:750}.kh-booking-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;padding:11px 0;border-block:1px solid var(--bs-line)}.kh-booking-dates small{display:block;color:var(--bs-muted);font-size:9px;letter-spacing:1px}.kh-booking-lines{font-size:13px;line-height:1.8}.kh-booking-money{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:var(--bs-muted);font-size:12px}.kh-damage{background:#38251e;border-radius:8px;padding:9px;color:#f0c3a8;font-size:12px}.kh-form{max-width:760px}.kh-form h2{margin-top:0}.kh-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kh-form label,.kh-stock-picker label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;margin:8px 0}.kh-form input,.kh-form select,.kh-form textarea,.kh-stock-picker select,.kh-stock-picker input{width:100%;padding:10px;border:1px solid var(--bs-line);border-radius:8px;background:var(--bs-surface);color:var(--bs-ink);font:inherit}.kh-form .kh-check{flex-direction:row;align-items:center;gap:8px}.kh-form .kh-check input{width:auto}.kh-stock-picker{border:1px solid var(--bs-line);border-radius:12px;padding:12px;margin:14px 0}.kh-stock-picker h3{margin:0 0 8px}.kh-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--bs-line)}.kh-line small{display:block;color:var(--bs-muted);font-size:11px}
 @media(max-width:680px){.kh-booking-list{grid-template-columns:1fr}.kh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kh-form-grid{grid-template-columns:1fr}.kh-page{padding:12px}}
 </style>
+
+<style id="krakon-brand-correction-v2">
+/* Use the approved octopus + custom KRAKON wordmark artwork. */
+.bs-brand{display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;letter-spacing:0!important;min-width:0!important}
+.bs-brand-logo{display:block!important;width:clamp(205px,52vw,270px)!important;height:auto!important;max-height:62px!important;object-fit:contain!important}
+.bs-brand-logo-light,.bs-drawer-logo-light{display:none!important}
+body.light-theme .bs-brand-logo-dark,body.light-theme .bs-drawer-logo-dark{display:none!important}
+body.light-theme .bs-brand-logo-light,body.light-theme .bs-drawer-logo-light{display:block!important}
+.bs-brand-mark{display:none!important}
+.bs-drawer-brand{display:flex;align-items:center;min-width:0;flex:1}
+.bs-drawer-logo{display:block;width:min(100%,260px);height:auto;max-height:62px;object-fit:contain}
+:root{--backstage-green:#d97832!important;--backstage-green-dark:#a94f1c!important;--backstage-green-soft:#493126!important;--bs-icon-green:#d97832!important}
+body{--backstage-green:#d97832!important;--backstage-green-dark:#a94f1c!important}
+.menu-drawer-link.active .menu-icon,.menu-drawer-link.active .menu-icon *,
+.menu-drawer-link .menu-lock-icon,.menu-drawer-link .menu-lock-icon *,
+.pwa-nav button.active .nav-icon,.pwa-nav button.active .nav-icon *,
+.pwa-nav button.active .nav-icon svg,.pwa-nav button.active .nav-icon svg *,
+#backstageMenuButton:active,#themeFaderControl .tf-mode,
+#themeFaderControl .tf-compact svg,#themeFaderControl .tf-compact svg *,
+#mobileThemeFaderButton span,.bs-header-main #backstageMenuButton,
+.header-crew-status .header-status-icon,.header-wind-status .wind-dot{
+ color:#d97832!important;stroke:#d97832!important;border-color:#d97832!important;accent-color:#d97832!important;
+}
+.menu-drawer-link.active .menu-icon .bs-icon,.menu-drawer-link .menu-lock-icon .bs-icon,
+.pwa-nav button.active .nav-icon .bs-icon,.pwa-nav button.active .nav-icon .bs-icon *,
+#themeFaderControl .tf-compact svg *{stroke:#d97832!important;fill:none!important}
+.pwa-nav button.active .nav-icon,.menu-drawer-link.active .menu-icon{filter:none!important}
+#backstageMenuButton:active{background:#493126!important}
+body.light-theme{
+ --backstage-green:#d97832!important;--backstage-green-dark:#a94f1c!important;
+ --backstage-green-soft:#f3e4d8!important;--bs-icon-green:#a96a3e!important;
+}
+body.light-theme .bs-shell-header{border-bottom-color:#d97832!important}
+body.light-theme .bs-header-main #backstageMenuButton{color:#9b6037!important}
+body.light-theme .menu-drawer-link.active .menu-icon,
+body.light-theme .menu-drawer-link .menu-lock-icon,
+body.light-theme .pwa-nav button.active .nav-icon,
+body.light-theme .pwa-nav button.active .nav-icon *{color:#a96a3e!important;stroke:#a96a3e!important}
+body.light-theme .pwa-nav button.active{color:#a96a3e!important;border-color:#d8c9bb!important}
+body.light-theme .header-wind-status .wind-dot{background:#b77942!important;box-shadow:0 0 0 3px #f3e4d8!important}
+body.light-theme .bv177-location{
+ background:#f3eee8!important;color:#292019!important;border:1px solid #d8c9bb!important;
+}
+body.light-theme .bv177-location label{color:#5e5147!important}
+body.light-theme .bv177-location input,body.light-theme .bv177-location select,body.light-theme .bv177-location textarea{
+ background:#fffdfa!important;color:#292019!important;border:1px solid #d8c9bb!important;
+}
+body.light-theme .bv177-location input::placeholder,body.light-theme .bv177-location textarea::placeholder{color:#8a8179!important;opacity:1!important}
+body.light-theme .bv177-location .maps-btn,
+body.light-theme .bv177-location button.secondary{background:#fffdfa!important;color:#805334!important;border-color:#d8c9bb!important}
+body.light-theme .bv177-location input[type=checkbox]{accent-color:#a96a3e!important}
+body:not(.light-theme) .bv177-location{background:#171411!important;color:#f5eee8!important;border-color:#49382d!important}
+body:not(.light-theme) .bv177-location label{color:#c9b8aa!important}
+body:not(.light-theme) .bv177-location input,body:not(.light-theme) .bv177-location select,body:not(.light-theme) .bv177-location textarea{background:#0f0d0b!important;color:#f5eee8!important;border-color:#49382d!important}
+</style>
 </head>
 <body>
 <header class="bs-shell-header">
  <div class="bs-header-main">
   <button id="backstageMenuButton" type="button" aria-label="Open menu" title="Open menu" onclick="toggleBackstageMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg></button>
-  <div class="bs-brand"><img class="bs-brand-mark" src="./assets/krakon-emblem.svg" alt=""><span>KRAKON</span></div>
+  <div class="bs-brand"><img class="bs-brand-logo bs-brand-logo-dark" src="./assets/krakon-wordmark-dark.svg" alt="KRAKON Operations Platform"><img class="bs-brand-logo bs-brand-logo-light" src="./assets/krakon-wordmark-light.svg" alt="KRAKON Operations Platform"></div>
   <button class="bs-header-bell" type="button" aria-label="Notifications" onclick="showPage('notifications')"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bsHeaderNotificationBadge" class="hidden">0</span></button>
  </div>
  <div class="bs-header-sub">
@@ -1232,7 +1287,7 @@ button:not(.secondary):not(.menu-drawer-close):hover{background:#b65d27}
 </header>
 <div id="backstageMenuOverlay" onclick="closeBackstageMenu()"></div>
 <aside id="backstageMenuDrawer" aria-label="Main navigation" aria-hidden="true">
- <div class="menu-drawer-head"><div><strong>KRAKON</strong><small>Operations Platform</small></div><button class="menu-drawer-close secondary" onclick="closeBackstageMenu()" aria-label="Close menu">×</button></div>
+ <div class="menu-drawer-head"><div class="bs-drawer-brand"><img class="bs-drawer-logo bs-drawer-logo-dark" src="./assets/krakon-wordmark-dark.svg" alt="KRAKON Operations Platform"><img class="bs-drawer-logo bs-drawer-logo-light" src="./assets/krakon-wordmark-light.svg" alt="KRAKON Operations Platform"></div><button class="menu-drawer-close secondary" onclick="closeBackstageMenu()" aria-label="Close menu">×</button></div>
  <div class="menu-drawer-label">MANAGEMENT</div>
  <button class="menu-drawer-link" data-page="dryHire" onclick="menuShowPage('dryHire')"><span class="menu-icon">🧰</span>Dry Hire</button>
  <button class="menu-drawer-link" data-page="equipment" onclick="menuShowPage('equipment')"><span class="menu-icon">📦</span>Equipment</button>
