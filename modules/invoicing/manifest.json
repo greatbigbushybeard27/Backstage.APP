@@ -1,0 +1,15 @@
+{
+  "name": "Invoicing",
+  "version": 1,
+  "status": "planned",
+  "dependencies": [
+    "pricing"
+  ],
+  "dataContracts": {
+    "invoices": "Numbered invoice records with customer, line items, tax breakdown, due date and lifecycle status.",
+    "payments": "Payment and deposit allocations linked to invoices with an auditable balance.",
+    "snapshots": "Invoice line prices and tax calculations are immutable after issue; corrections use credit notes."
+  },
+  "scripts": [],
+  "styles": []
+}
