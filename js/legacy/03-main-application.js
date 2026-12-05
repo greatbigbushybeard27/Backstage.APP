@@ -1,4 +1,5 @@
-const KEY='backstage_app_data_v1';
+const KRAKON_BUSINESS_ID=sessionStorage.getItem('krakon_active_business_id')||'';
+const KEY=KRAKON_BUSINESS_ID?('krakon_app_data_v1_'+KRAKON_BUSINESS_ID):'backstage_app_data_v1';
 let data;
 // V71.73: local storage can be full on iOS. Keep the live app usable and allow
 // cloud sync to continue even when the browser refuses to cache the main state.
