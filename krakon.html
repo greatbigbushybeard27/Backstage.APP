@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10100f">
+<title>KRAKON | Business Setup</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#10100f;--panel:#191817;--panel2:#211e1b;--line:#39312b;--text:#f5f0eb;--muted:#b3a79d;--copper:#c88755;--copper2:#e0a578;--danger:#e27b70;--ok:#83c49a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#35251b 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 70px}.brand{display:flex;align-items:center;gap:12px;margin:10px 0 34px}.mark{width:46px;height:46px;border:1px solid #795438;border-radius:14px;display:grid;place-items:center;color:var(--copper2);font-size:25px;font-weight:900}.word{font-weight:900;letter-spacing:.22em;font-size:20px}.eyebrow{color:var(--copper2);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 6px}.intro{max-width:660px;color:var(--muted);margin:0 0 24px}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:16px;align-items:start}.panel{background:linear-gradient(150deg,#211e1b,#171615);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 50px #0004}.tabs{display:flex;gap:7px;margin:0 0 18px}.tabs button,.btn{border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:#29231e;color:var(--text);font-weight:750;cursor:pointer}.tabs button.active,.btn.primary{background:var(--copper);border-color:var(--copper);color:#160f0a}.btn:disabled{opacity:.5;cursor:not-allowed}.field{margin:13px 0}.field label{display:block;font-size:12px;font-weight:750;color:#d9cabe;margin-bottom:6px}.field input,.field select{width:100%;background:#100f0e;color:var(--text);border:1px solid #514238;border-radius:10px;padding:12px 13px;font:inherit;min-height:46px}.field input:focus,.field select:focus{outline:2px solid #c8875577;border-color:var(--copper)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint,.muted{font-size:12px;color:var(--muted)}.message{padding:11px 13px;border-radius:10px;margin:12px 0;background:#2b241e;border:1px solid #5d4938;color:#ead4c2;white-space:pre-wrap}.message.error{background:#321e1c;border-color:#78413a;color:#ffc0b7}.message.success{background:#19291f;border-color:#376449;color:#b7e4c4}.hidden{display:none!important}.side-list{display:grid;gap:12px;margin-top:16px}.side-item{display:flex;gap:10px;align-items:flex-start}.num{flex:0 0 27px;height:27px;border-radius:9px;background:#34271e;color:var(--copper2);display:grid;place-items:center;font-weight:850}.side-item b{display:block;font-size:13px}.side-item span{display:block;color:var(--muted);font-size:12px}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #355842;background:#19281e;color:#a9dfb8;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.status:before{content:'';width:7px;height:7px;border-radius:50%;background:#75c58e}.business{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#141210}.business strong{display:block}.business small{color:var(--muted)}.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}.footer{color:#83766d;font-size:11px;margin-top:20px}.full{width:100%}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.wrap{padding:18px 13px 50px}.panel{padding:17px}.brand{margin-bottom:25px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="mark">K</div><div><div class="word">KRAKON</div><div class="eyebrow">Event operations platform</div></div></div>
+  <div class="toprow"><div><div class="eyebrow">Workspace setup</div><h1>Your business.<br>Your operation.</h1></div><span class="status">Secure workspace</span></div>
+  <p class="intro">Create your KRAKON owner account, register your business and establish its own company details, currency, tax jurisdiction and document defaults.</p>
+  <div class="layout">
+    <section class="panel">
+      <div id="authPanel">
+        <div class="tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="signupTab" type="button">Create account</button></div>
+        <form id="authForm">
+          <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+          <div class="field"><label for="password">Password</label><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div>
+          <button id="authSubmit" class="btn primary full" type="submit">Sign in</button>
+        </form>
+        <div id="authMessage" class="message hidden" role="status"></div>
+      </div>
+      <div id="workspacePanel" class="hidden">
+        <div class="toprow"><div><div class="eyebrow">Signed in</div><h2 id="signedInEmail"></h2></div><button id="signOut" class="btn" type="button">Sign out</button></div>
+        <div id="businessList"></div>
+        <div id="createBusinessPanel">
+          <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+          <div class="eyebrow">First step</div><h2>Register your business</h2>
+          <p class="muted">Each business gets its own data boundary, owner role, permissions, company profile and document settings.</p>
+          <form id="businessForm">
+            <div class="field"><label for="businessName">Business / legal name</label><input id="businessName" maxlength="160" required placeholder="Your registered business name"></div>
+            <div class="field"><label for="tradingName">Trading name <span class="muted">(optional)</span></label><input id="tradingName" maxlength="160" placeholder="Name customers know"></div>
+            <div class="two">
+              <div class="field"><label for="country">Registration country</label><select id="country" required><option value="">Choose country</option><option value="GG">Guernsey</option><option value="GB">United Kingdom</option><option value="IE">Ireland</option><option value="FR">France</option><option value="DE">Germany</option><option value="NL">Netherlands</option><option value="ES">Spain</option><option value="PT">Portugal</option><option value="US">United States</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="NZ">New Zealand</option><option value="SG">Singapore</option><option value="AE">United Arab Emirates</option><option value="OTHER">Other (contact support)</option></select></div>
+              <div class="field"><label for="currency">Default currency</label><select id="currency" required><option value="GBP">GBP · Pound sterling</option><option value="EUR">EUR · Euro</option><option value="USD">USD · US dollar</option><option value="CAD">CAD · Canadian dollar</option><option value="AUD">AUD · Australian dollar</option><option value="NZD">NZD · New Zealand dollar</option><option value="SGD">SGD · Singapore dollar</option><option value="AED">AED · UAE dirham</option></select></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="timezone">Time zone</label><select id="timezone" required><option value="Europe/Guernsey">Guernsey</option><option value="Europe/London">London</option><option value="Europe/Dublin">Dublin</option><option value="Europe/Paris">Paris</option><option value="Europe/Berlin">Berlin</option><option value="America/New_York">New York</option><option value="America/Los_Angeles">Los Angeles</option><option value="Australia/Sydney">Sydney</option><option value="Pacific/Auckland">Auckland</option><option value="Asia/Singapore">Singapore</option><option value="Asia/Dubai">Dubai</option><option value="UTC">UTC</option></select></div>
+              <div class="field"><label for="contactEmail">Business email <span class="muted">(optional)</span></label><input id="contactEmail" type="email" placeholder="office@company.com"></div>
+            </div>
+            <button id="createBusiness" class="btn primary full" type="submit">Create business workspace</button>
+          </form>
+        </div>
+        <div id="businessMessage" class="message hidden" role="status"></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="eyebrow">Built for multiple businesses</div><h2>One account. Separate companies.</h2>
+      <p class="muted">Your login can belong to more than one business. Each workspace keeps its own company identity, team, financial settings and records.</p>
+      <div class="side-list">
+        <div class="side-item"><div class="num">1</div><div><b>Owner access</b><span>Your first account becomes the business owner.</span></div></div>
+        <div class="side-item"><div class="num">2</div><div><b>Business separation</b><span>Database policies keep each company's records isolated.</span></div></div>
+        <div class="side-item"><div class="num">3</div><div><b>Local settings</b><span>Country, currency, time zone and tax setup belong to each business.</span></div></div>
+        <div class="side-item"><div class="num">4</div><div><b>Commercial documents</b><span>Quote and invoice numbering, terms and branding are configured separately.</span></div></div>
+      </div>
+      <p class="footer">KRAKON is currently in its early setup phase. Tax rules and legal document requirements must be checked for each operating jurisdiction before issuing live documents.</p>
+    </aside>
+  </div>
+</div>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://rureibybwgqyzulvicnl.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8Hvr3IydxMhLrBJNt8h7CA_EQPvHGgk';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let mode = 'login';
+  const $ = id => document.getElementById(id);
+  function message(id,text,type=''){const el=$(id);el.textContent=text;el.className='message'+(type?' '+type:'');}
+  function clearMessage(id){const el=$(id);el.textContent='';el.className='message hidden';}
+  function setMode(next){mode=next;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('authSubmit').textContent=mode==='login'?'Sign in':'Create owner account';$('password').autocomplete=mode==='login'?'current-password':'new-password';clearMessage('authMessage');}
+  $('loginTab').addEventListener('click',()=>setMode('login'));
+  $('signupTab').addEventListener('click',()=>setMode('signup'));
+  $('authForm').addEventListener('submit',async e=>{
+    e.preventDefault();clearMessage('authMessage');$('authSubmit').disabled=true;
+    const email=$('email').value.trim(),password=$('password').value;
+    try{
+      if(mode==='signup'){
+        const {data,error}=await client.auth.signUp({email,password});
+        if(error)throw error;
+        if(data.session){message('authMessage','Account created. You are signed in.','success');await refreshSession();}
+        else message('authMessage','Account created. Check your email for the verification link, then return here to sign in.','success');
+      }else{
+        const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await refreshSession();
+      }
+    }catch(err){message('authMessage',err.message||'Authentication failed.','error');}
+    finally{$('authSubmit').disabled=false;}
+  });
+  $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await refreshSession();});
+  $('businessForm').addEventListener('submit',async e=>{
+    e.preventDefault();clearMessage('businessMessage');$('createBusiness').disabled=true;
+    const country=$('country').value;
+    if(!country||country==='OTHER'){message('businessMessage','Please choose a supported registration country. More countries can be added as their tax and compliance settings are verified.','error');$('createBusiness').disabled=false;return;}
+    const payload={
+      p_name:$('businessName').value.trim(),
+      p_registration_country:country,
+      p_default_currency:$('currency').value,
+      p_timezone:$('timezone').value,
+      p_trading_name:$('tradingName').value.trim()||null,
+      p_contact_email:$('contactEmail').value.trim()||null
+    };
+    try{
+      const {data,error}=await client.rpc('krakon_create_business',payload);
+      if(error)throw error;
+      message('businessMessage','Business workspace created successfully. Your owner role, permissions, company profile and document defaults are ready.','success');
+      $('businessForm').reset();await loadBusinesses();
+    }catch(err){message('businessMessage',err.message||'Could not create the business workspace.','error');}
+    finally{$('createBusiness').disabled=false;}
+  });
+  async function loadBusinesses(){
+    const {data,error}=await client.from('krakon_businesses').select('id,name,registration_country,default_currency,timezone,created_at').order('created_at',{ascending:true});
+    if(error){$('businessList').innerHTML='<div class="message error"></div>';$('businessList').firstChild.textContent=error.message;return;}
+    const list=$('businessList');list.innerHTML='';
+    if(!data.length){$('createBusinessPanel').classList.remove('hidden');return;}
+    const heading=document.createElement('div');heading.className='eyebrow';heading.textContent='Your workspaces';list.appendChild(heading);
+    data.forEach(b=>{
+      const card=document.createElement('div');card.className='business';
+      const title=document.createElement('strong');title.textContent=b.name;
+      const meta=document.createElement('small');meta.textContent=[b.registration_country,b.default_currency,b.timezone].join(' · ');
+      card.append(title,meta);list.appendChild(card);
+    });
+    $('createBusinessPanel').classList.remove('hidden');
+  }
+  async function refreshSession(){
+    const {data:{session}}=await client.auth.getSession();
+    $('authPanel').classList.toggle('hidden',!!session);
+    $('workspacePanel').classList.toggle('hidden',!session);
+    if(session){$('signedInEmail').textContent=session.user.email||'Account';await loadBusinesses();}
+  }
+  client.auth.onAuthStateChange((_event,_session)=>{refreshSession();});
+  refreshSession();
+})();
+</script>
+</body>
+</html>
