@@ -34,6 +34,9 @@ jobs:
         run: |
           mkdir -p _site
           cp krakon.html _site/index.html
+          cp krakon.html _site/krakon.html
+          mkdir -p _site/setup
+          cp krakon.html _site/setup/index.html
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
