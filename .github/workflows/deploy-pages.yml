@@ -1,4 +1,5 @@
 name: Deploy KRAKON preview to GitHub Pages
+# Publish KRAKON setup as the primary Pages entry point.
 
 on:
   push:
