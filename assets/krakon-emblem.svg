@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="KRAKON octopus emblem">
+<g fill="none" stroke="#D97832" stroke-width="30" stroke-linecap="square" stroke-linejoin="bevel">
+<path d="M230 245 L185 212 L185 155 L150 120 L105 120 L78 148"/>
+<path d="M282 245 L327 212 L327 155 L362 120 L407 120 L434 148"/>
+<path d="M215 270 L150 270 L112 235 L58 235 L35 258"/>
+<path d="M297 270 L362 270 L400 235 L454 235 L477 258"/>
+<path d="M214 300 L150 330 L112 375 L65 375 L42 352"/>
+<path d="M298 300 L362 330 L400 375 L447 375 L470 352"/>
+<path d="M236 320 L205 385 L205 430 L165 465 L125 465"/>
+<path d="M276 320 L307 385 L307 430 L347 465 L387 465"/>
+</g>
+<path d="M256 38 L330 68 L360 142 L330 216 L256 246 L182 216 L152 142 L182 68 Z" fill="#D97832"/>
+<path d="M205 183 L238 210 L218 218 Z M307 183 L274 210 L294 218 Z" fill="#090909"/>
+</svg>
