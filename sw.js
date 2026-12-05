@@ -2,7 +2,7 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'krakon-pwa-pricing-v1';
+const CACHE_NAME = 'krakon-pwa-auth-v1';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
@@ -40,6 +40,7 @@ const CORE = [
   "./js/legacy/34-customer-picker.js",
   "./js/legacy/35-customer-picker-fix.js",
   "./js/legacy/41-role-permissions.js",
+  "./js/legacy/42-krakon-auth-gate.js",
   "./enhanced-pay-rates.js",
   "./equipment-profiles.js",
   "./equipment-qr-labels.js",
