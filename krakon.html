@@ -144,6 +144,8 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
     ];
     items.forEach(([name,detail],i)=>{const row=document.createElement('div');row.className='business';const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=detail;row.append(strong,small);grid.appendChild(row);});
     const actions=document.createElement('div');actions.className='actions';
+    const team=document.createElement('button');team.type='button';team.className='btn primary';team.textContent='Team & permissions';team.addEventListener('click',()=>renderTeamManager(business));
+    actions.append(team);
     const settings=document.createElement('button');settings.type='button';settings.className='btn primary';settings.textContent='Company & document settings';settings.addEventListener('click',()=>renderCompanySettings(business));
     const back=document.createElement('button');back.type='button';back.className='btn';back.textContent='Back to workspaces';back.addEventListener('click',()=>dashboard.classList.add('hidden'));
     actions.append(settings,back);
@@ -216,11 +218,109 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
     $('settingsBack').addEventListener('click',()=>openOwnerWorkspace(business));
     function showSettingsResult(error,success){const box=$('settingsMessage');box.textContent=error?(error.message||'Could not save settings.'):success;box.className='message '+(error?'error':'success');}
   }
+
+  async function renderTeamManager(business){
+    const dashboard=$('ownerDashboard');
+    dashboard.innerHTML='<div class="eyebrow">Team administration</div><h2></h2><p class="muted">Loading team, roles and permissions…</p>';
+    dashboard.querySelector('h2').textContent=business.name;
+    const [{data:roles,error:rolesError},{data:members,error:membersError},{data:catalog,error:catalogError}]=await Promise.all([
+      client.from('krakon_business_roles').select('id,role_key,name,is_system').eq('business_id',business.id).order('is_system',{ascending:false}).order('name'),
+      client.from('krakon_business_memberships').select('id,user_id,role_id,status,created_at').eq('business_id',business.id).order('created_at'),
+      client.from('krakon_permission_catalog').select('permission_key,category,description').order('category').order('permission_key')
+    ]);
+    if(rolesError||membersError||catalogError){
+      dashboard.innerHTML='<div class="message error"></div><button id="teamBack" class="btn">Back</button>';
+      dashboard.querySelector('.message').textContent=(rolesError||membersError||catalogError).message;
+      $('teamBack').addEventListener('click',()=>openOwnerWorkspace(business));return;
+    }
+    const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+    dashboard.innerHTML='<div class="eyebrow">Team administration</div><h2></h2><p class="muted">Manage who can access this business and what each role can do. Owner permissions are protected.</p>';
+    dashboard.querySelector('h2').textContent=business.name;
+    const invite=document.createElement('form');invite.className='business';
+    invite.innerHTML='<div class="eyebrow">Invite a team member</div><div class="field"><label>Email address</label><input name="email" type="email" required placeholder="person@company.com"></div><div class="field"><label>Assign role</label><select name="role_id" required></select></div><button class="btn primary full" type="submit">Send invitation email</button><div class="message hidden" role="status"></div>';
+    const roleSelect=invite.elements.role_id;
+    roles.filter(r=>r.role_key!=='owner').forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.name;roleSelect.append(o);});
+    if(!roleSelect.options.length){const o=document.createElement('option');o.value='';o.textContent='Create a staff role first';roleSelect.append(o);}
+    invite.addEventListener('submit',async e=>{
+      e.preventDefault();const box=invite.querySelector('.message');box.className='message';box.textContent='Sending invitation…';
+      const {data,error}=await client.functions.invoke('krakon-team',{body:{action:'invite',business_id:business.id,role_id:roleSelect.value,email:invite.elements.email.value.trim()}});
+      box.textContent=error?(error.message||'Invitation failed.'):('Invitation email sent to '+data.email+'. It will become active after they accept and sign in.');
+      box.className='message '+(error?'error':'success');
+    });
+    dashboard.append(invite);
+    const rolePanel=document.createElement('section');rolePanel.className='business';
+    rolePanel.innerHTML='<div class="eyebrow">Custom roles</div><h2>Role manager</h2><form id="newRoleForm"><div class="field"><label>New role name</label><input name="name" maxlength="80" required placeholder="e.g. Event Manager"></div><button class="btn" type="submit">Create role</button></form><div id="roleList" class="side-list"></div>';
+    const roleList=rolePanel.querySelector('#roleList');
+    roles.forEach(role=>{
+      const row=document.createElement('div');row.className='business';
+      const title=document.createElement('div');title.className='toprow';
+      const name=document.createElement('strong');name.textContent=role.name+(role.is_system?' · System role':'');
+      const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent=role.is_system?'Protected':'Edit permissions';edit.disabled=role.is_system;
+      title.append(name,edit);row.append(title);
+      if(!role.is_system) edit.addEventListener('click',()=>editRolePermissions(role));
+      roleList.append(row);
+    });
+    rolePanel.querySelector('#newRoleForm').addEventListener('submit',async e=>{
+      e.preventDefault();const name=e.currentTarget.elements.name.value.trim();
+      const key='custom_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,48)+'_'+Math.random().toString(36).slice(2,7);
+      const {error}=await client.from('krakon_business_roles').insert({business_id:business.id,role_key:key,name,is_system:false});
+      if(error){alert(error.message);return;}renderTeamManager(business);
+    });
+    dashboard.append(rolePanel);
+    async function editRolePermissions(role){
+      const {data:grants,error}=await client.from('krakon_role_permissions').select('permission_key,granted').eq('business_id',business.id).eq('role_id',role.id);
+      if(error){alert(error.message);return;}
+      const granted=new Set((grants||[]).filter(x=>x.granted).map(x=>x.permission_key));
+      const panel=document.createElement('div');panel.className='business';
+      const heading=document.createElement('h2');heading.textContent='Permissions · '+role.name;panel.append(heading);
+      const grouped={};catalog.forEach(p=>(grouped[p.category]??=[]).push(p));
+      Object.entries(grouped).forEach(([category,items])=>{
+        const h=document.createElement('div');h.className='eyebrow';h.style.marginTop='15px';h.textContent=category;panel.append(h);
+        items.forEach(p=>{
+          const label=document.createElement('label');label.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)';
+          const cb=document.createElement('input');cb.type='checkbox';cb.checked=granted.has(p.permission_key);cb.dataset.permission=p.permission_key;cb.style.cssText='width:auto;margin-top:4px';
+          const text=document.createElement('span');text.innerHTML='<b>'+esc(p.permission_key)+'</b><br><small class="muted">'+esc(p.description)+'</small>';
+          label.append(cb,text);panel.append(label);
+        });
+      });
+      const save=document.createElement('button');save.type='button';save.className='btn primary';save.textContent='Save permissions';
+      const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent='Cancel';
+      const status=document.createElement('div');status.className='message hidden';
+      panel.append(save,cancel,status);rolePanel.append(panel);
+      cancel.addEventListener('click',()=>panel.remove());
+      save.addEventListener('click',async()=>{
+        save.disabled=true;status.className='message';status.textContent='Saving role permissions…';
+        const rows=[...panel.querySelectorAll('input[data-permission]')].map(cb=>({business_id:business.id,role_id:role.id,permission_key:cb.dataset.permission,granted:cb.checked}));
+        const {error:deleteError}=await client.from('krakon_role_permissions').delete().eq('business_id',business.id).eq('role_id',role.id);
+        const {error:insertError}=deleteError?{error:deleteError}:await client.from('krakon_role_permissions').insert(rows);
+        status.textContent=(deleteError||insertError)?.message||'Permissions saved.';
+        status.className='message '+(deleteError||insertError?'error':'success');save.disabled=false;
+      });
+    }
+    const memberPanel=document.createElement('section');memberPanel.className='business';
+    memberPanel.innerHTML='<div class="eyebrow">Business members</div><h2>Team access</h2><div id="memberRows"></div>';
+    const memberRows=memberPanel.querySelector('#memberRows');
+    members.forEach(member=>{
+      const role=roles.find(r=>r.id===member.role_id);
+      const row=document.createElement('div');row.className='toprow';row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap';
+      const info=document.createElement('div');const uid=document.createElement('b');uid.textContent=member.user_id;const meta=document.createElement('div');meta.className='muted';meta.textContent=(role?.name||'Unknown role')+' · '+member.status;info.append(uid,meta);row.append(info);
+      if(role?.role_key!=='owner'){
+        const select=document.createElement('select');select.style.cssText='max-width:190px;background:#100f0e;color:var(--text);padding:8px;border:1px solid var(--line);border-radius:8px';
+        roles.filter(r=>r.role_key!=='owner').forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.name;o.selected=r.id===member.role_id;select.append(o);});
+        select.addEventListener('change',async()=>{const {error}=await client.from('krakon_business_memberships').update({role_id:select.value}).eq('id',member.id);if(error){alert(error.message);select.value=member.role_id;}else renderTeamManager(business);});
+        row.append(select);
+      }
+      memberRows.append(row);
+    });
+    dashboard.append(memberPanel);
+    const back=document.createElement('button');back.className='btn';back.textContent='Back to owner dashboard';back.addEventListener('click',()=>openOwnerWorkspace(business));dashboard.append(back);
+  }
+
   async function refreshSession(){
     const {data:{session}}=await client.auth.getSession();
     $('authPanel').classList.toggle('hidden',!!session);
     $('workspacePanel').classList.toggle('hidden',!session);
-    if(session){$('signedInEmail').textContent=session.user.email||'Account';await loadBusinesses();}
+    if(session){$('signedInEmail').textContent=session.user.email||'Account';await client.functions.invoke('krakon-team',{body:{action:'accept'}});await loadBusinesses();}
   }
   client.auth.onAuthStateChange((_event,_session)=>{refreshSession();});
   refreshSession();
