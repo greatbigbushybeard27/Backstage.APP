@@ -1,12 +1,8 @@
-name: Deploy KRAKON preview to GitHub Pages
-# Publish KRAKON setup as the primary Pages entry point.
+name: Deploy KRAKON app and business setup to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'krakon.html'
-      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -31,11 +27,10 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Prepare KRAKON preview
+      - name: Prepare KRAKON website
         run: |
           mkdir -p _site
-          cp krakon.html _site/index.html
-          cp krakon.html _site/krakon.html
+          rsync -av --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
           mkdir -p _site/setup
           cp krakon.html _site/setup/index.html
           touch _site/.nojekyll
