@@ -244,7 +244,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
     invite.addEventListener('submit',async e=>{
       e.preventDefault();const box=invite.querySelector('.message');box.className='message';box.textContent='Sending invitation…';
       const {data,error}=await client.functions.invoke('krakon-team',{body:{action:'invite',business_id:business.id,role_id:roleSelect.value,email:invite.elements.email.value.trim()}});
-      box.textContent=error?(error.message||'Invitation failed.'):('Invitation email sent to '+data.email+'. It will become active after they accept and sign in.');
+      box.textContent=error?(error.message||'Invitation failed.'):(data.existing_account?('Added '+data.email+' as a pending member. They can sign in with their existing KRAKON account to activate this workspace.'):( 'Invitation email sent to '+data.email+'. It will become active after they accept and sign in.'));
       box.className='message '+(error?'error':'success');
     });
     dashboard.append(invite);
