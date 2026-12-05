@@ -143,8 +143,78 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
       ['Team & permissions','Owner access is ready. Staff roles and invitations are the next setup stage.']
     ];
     items.forEach(([name,detail],i)=>{const row=document.createElement('div');row.className='business';const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=detail;row.append(strong,small);grid.appendChild(row);});
+    const actions=document.createElement('div');actions.className='actions';
+    const settings=document.createElement('button');settings.type='button';settings.className='btn primary';settings.textContent='Company & document settings';settings.addEventListener('click',()=>renderCompanySettings(business));
     const back=document.createElement('button');back.type='button';back.className='btn';back.textContent='Back to workspaces';back.addEventListener('click',()=>dashboard.classList.add('hidden'));
-    dashboard.append(head,title,desc,grid,back);dashboard.classList.remove('hidden');dashboard.scrollIntoView({behavior:'smooth',block:'start'});
+    actions.append(settings,back);
+    dashboard.append(head,title,desc,grid,actions);dashboard.classList.remove('hidden');dashboard.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  async function renderCompanySettings(business){
+    const dashboard=$('ownerDashboard');dashboard.innerHTML='<div class="eyebrow">Company settings</div><h2></h2><p class="muted">Loading your saved business details…</p>';dashboard.querySelector('h2').textContent=business.name;
+    const [{data:profile,error:profileError},{data:docs,error:docsError},{data:tax,error:taxError}]=await Promise.all([
+      client.from('krakon_company_profiles').select('*').eq('business_id',business.id).single(),
+      client.from('krakon_document_settings').select('*').eq('business_id',business.id).single(),
+      client.from('krakon_tax_profiles').select('*').eq('business_id',business.id).order('created_at',{ascending:true}).limit(1).maybeSingle()
+    ]);
+    if(profileError||docsError){dashboard.innerHTML='<div class="message error"></div>';dashboard.firstChild.textContent=(profileError||docsError).message;return;}
+    const address=profile.registered_address||{};
+    const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+    dashboard.innerHTML=`
+      <div class="eyebrow">Company identity</div><h2>Company & document settings</h2>
+      <p class="muted">These details are stored separately for each business. Issued quotes and invoices will later keep their own snapshots.</p>
+      <form id="companySettingsForm" class="business">
+        <div class="field"><label>Trading name</label><input name="trading_name" maxlength="160" value="${esc(profile.trading_name)}" required></div>
+        <div class="field"><label>Legal company name</label><input name="legal_name" maxlength="160" value="${esc(profile.legal_name)}"></div>
+        <div class="two"><div class="field"><label>Company registration number</label><input name="registration_number" value="${esc(profile.registration_number)}"></div><div class="field"><label>VAT / tax registration number</label><input name="vat_tax_number" value="${esc(profile.vat_tax_number)}"></div></div>
+        <div class="field"><label>Registered address</label><input name="address_line1" placeholder="Address line 1" value="${esc(address.line1)}"><input name="address_line2" placeholder="Address line 2" value="${esc(address.line2)}"></div>
+        <div class="two"><div class="field"><label>Town / city</label><input name="city" value="${esc(address.city)}"></div><div class="field"><label>Postcode</label><input name="postal_code" value="${esc(address.postal_code)}"></div></div>
+        <div class="field"><label>Country / region</label><input name="address_country" value="${esc(address.country||business.registration_country)}"></div>
+        <div class="two"><div class="field"><label>Business email</label><input name="contact_email" type="email" value="${esc(profile.contact_email)}"></div><div class="field"><label>Business phone</label><input name="contact_phone" value="${esc(profile.contact_phone)}"></div></div>
+        <div class="field"><label>Website</label><input name="website_url" type="url" value="${esc(profile.website_url)}" placeholder="https://"></div>
+        <div class="field"><label>Default currency</label><select name="default_currency">${['GBP','EUR','USD','CAD','AUD','NZD','SGD','AED'].map(x=>'<option '+(x===profile.default_currency?'selected':'')+'>'+x+'</option>').join('')}</select></div>
+        <button class="btn primary full" type="submit">Save company profile</button>
+      </form>
+      <form id="documentSettingsForm" class="business">
+        <div class="eyebrow">Quotes & invoices</div><h2>Document defaults</h2>
+        <div class="two"><div class="field"><label>Quote prefix</label><input name="quote_prefix" value="${esc(docs.quote_prefix)}"></div><div class="field"><label>Invoice prefix</label><input name="invoice_prefix" value="${esc(docs.invoice_prefix)}"></div></div>
+        <div class="two"><div class="field"><label>Next quote number</label><input name="next_quote_number" type="number" min="1" value="${docs.next_quote_number}"></div><div class="field"><label>Next invoice number</label><input name="next_invoice_number" type="number" min="1" value="${docs.next_invoice_number}"></div></div>
+        <div class="two"><div class="field"><label>Payment terms (days)</label><input name="default_payment_terms_days" type="number" min="0" max="365" value="${docs.default_payment_terms_days}"></div><div class="field"><label>Quote validity (days)</label><input name="quote_validity_days" type="number" min="1" max="365" value="${docs.quote_validity_days}"></div></div>
+        <div class="field"><label>Default deposit (%)</label><input name="default_deposit_percent" type="number" min="0" max="100" step=".01" value="${docs.default_deposit_percent}"></div>
+        <div class="field"><label>Hire terms</label><textarea name="terms_hire" rows="3">${esc(docs.terms_hire)}</textarea></div>
+        <div class="field"><label>Payment terms</label><textarea name="terms_payment" rows="3">${esc(docs.terms_payment)}</textarea></div>
+        <div class="field"><label>Cancellation policy</label><textarea name="terms_cancellation" rows="3">${esc(docs.terms_cancellation)}</textarea></div>
+        <div class="field"><label>Damage / loss terms</label><textarea name="terms_damage_loss" rows="3">${esc(docs.terms_damage_loss)}</textarea></div>
+        <div class="field"><label>Late payment terms</label><textarea name="terms_late_payment" rows="3">${esc(docs.terms_late_payment)}</textarea></div>
+        <div class="field"><label>Document footer</label><textarea name="footer_text" rows="2">${esc(docs.footer_text)}</textarea></div>
+        <button class="btn primary full" type="submit">Save document defaults</button>
+      </form>
+      <form id="taxSettingsForm" class="business">
+        <div class="eyebrow">Tax jurisdiction</div><h2>Tax profile</h2>
+        <p class="muted">Set the applicable tax treatment for this business. Confirm the correct local rules with your accountant before issuing tax documents.</p>
+        <div class="two"><div class="field"><label>Tax name</label><input name="tax_name" value="${esc(tax?.tax_name||'VAT')}" required></div><div class="field"><label>Tax registration number</label><input name="registration_number" value="${esc(tax?.registration_number||'')}"></div></div>
+        <div class="two"><div class="field"><label>Default rate (%)</label><input name="default_rate" type="number" min="0" max="100" step=".01" value="${tax?.default_rate??0}"></div><div class="field"><label>Effective from</label><input name="effective_from" type="date" value="${esc(tax?.effective_from||'')}"></div></div>
+        <label style="display:flex;gap:9px;align-items:center;margin:10px 0"><input name="is_registered" type="checkbox" style="width:auto;margin:0" ${tax?.is_registered?'checked':''}> Business is registered for this tax</label>
+        <label style="display:flex;gap:9px;align-items:center;margin:10px 0"><input name="prices_include_tax" type="checkbox" style="width:auto;margin:0" ${tax?.prices_include_tax?'checked':''}> Standard prices include tax</label>
+        <button class="btn primary full" type="submit">Save tax profile</button>
+      </form>
+      <div id="settingsMessage" class="message hidden" role="status"></div>
+      <button id="settingsBack" class="btn">Back to owner dashboard</button>`;
+    const val=(form,name)=>form.elements[name].value.trim();
+    $('companySettingsForm').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;const a={line1:val(form,'address_line1'),line2:val(form,'address_line2'),city:val(form,'city'),postal_code:val(form,'postal_code'),country:val(form,'address_country')};
+      const payload={business_id:business.id,trading_name:val(form,'trading_name'),legal_name:val(form,'legal_name')||null,registration_number:val(form,'registration_number')||null,vat_tax_number:val(form,'vat_tax_number')||null,registered_address:a,contact_email:val(form,'contact_email')||null,contact_phone:val(form,'contact_phone')||null,website_url:val(form,'website_url')||null,default_currency:val(form,'default_currency'),timezone:business.timezone||'UTC',updated_at:new Date().toISOString()};
+      const {error}=await client.from('krakon_company_profiles').upsert(payload,{onConflict:'business_id'});showSettingsResult(error,'Company profile saved.');
+    });
+    $('documentSettingsForm').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;const payload={business_id:business.id,quote_prefix:val(form,'quote_prefix'),invoice_prefix:val(form,'invoice_prefix'),next_quote_number:Number(val(form,'next_quote_number')),next_invoice_number:Number(val(form,'next_invoice_number')),default_payment_terms_days:Number(val(form,'default_payment_terms_days')),quote_validity_days:Number(val(form,'quote_validity_days')),default_deposit_percent:Number(val(form,'default_deposit_percent')),terms_hire:val(form,'terms_hire')||null,terms_payment:val(form,'terms_payment')||null,terms_cancellation:val(form,'terms_cancellation')||null,terms_damage_loss:val(form,'terms_damage_loss')||null,terms_late_payment:val(form,'terms_late_payment')||null,footer_text:val(form,'footer_text')||null,updated_at:new Date().toISOString()};
+      const {error}=await client.from('krakon_document_settings').upsert(payload,{onConflict:'business_id'});showSettingsResult(error,'Document defaults saved.');
+    });
+    $('taxSettingsForm').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;const payload={business_id:business.id,jurisdiction_code:business.registration_country,tax_name:val(form,'tax_name'),registration_number:val(form,'registration_number')||null,default_rate:Number(val(form,'default_rate')),effective_from:val(form,'effective_from')||null,is_registered:form.elements.is_registered.checked,prices_include_tax:form.elements.prices_include_tax.checked,updated_at:new Date().toISOString()};
+      const {error}=tax?.id?await client.from('krakon_tax_profiles').update(payload).eq('id',tax.id):await client.from('krakon_tax_profiles').insert(payload);showSettingsResult(error,'Tax profile saved.');
+    });
+    $('settingsBack').addEventListener('click',()=>openOwnerWorkspace(business));
+    function showSettingsResult(error,success){const box=$('settingsMessage');box.textContent=error?(error.message||'Could not save settings.'):success;box.className='message '+(error?'error':'success');}
   }
   async function refreshSession(){
     const {data:{session}}=await client.auth.getSession();
