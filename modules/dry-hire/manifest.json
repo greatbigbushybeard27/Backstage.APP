@@ -1,11 +1,14 @@
 {
   "name": "Dry Hire",
   "version": 1,
-  "status": "planned",
-  "dependencies": ["jobs", "equipment"],
+  "status": "active",
+  "dependencies": [
+    "jobs",
+    "equipment"
+  ],
   "dataContracts": {
-    "equipment": "Uses the shared equipment catalogue and availability ledger; never creates duplicate hire-only assets.",
-    "customers": "Uses the shared customer directory.",
+    "equipment": "Uses shared equipment catalogue and availability ledger; no duplicate hire-only assets.",
+    "customers": "Captures customer contact details per booking; shared customer directory integration is a follow-on.",
     "bookings": "Stores collection, return, condition, deposit and hire-charge records linked to customer and equipment IDs."
   },
   "scripts": [],
