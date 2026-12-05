@@ -85,7 +85,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
     const email=$('email').value.trim(),password=$('password').value;
     try{
       if(mode==='signup'){
-        const {data,error}=await client.auth.signUp({email,password});
+        const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://greatbigbushybeard27.github.io/Backstage.APP/setup/'}});
         if(error)throw error;
         if(data.session){message('authMessage','Account created. You are signed in.','success');await refreshSession();}
         else message('authMessage','Account created. Check your email for the verification link, then return here to sign in.','success');
