@@ -1212,6 +1212,10 @@ button:not(.secondary):not(.menu-drawer-close):hover{background:#b65d27}
 .pwa-nav button.active,.pwa-nav button.active .nav-icon .bs-icon{color:#f0a064!important;border-color:#d97832!important;filter:drop-shadow(0 0 4px #d9783255)}
 .asset-id{border-left-color:#d97832!important}
 </style>
+<style id="krakon-dry-hire-v1">
+.kh-page{max-width:1180px;margin:auto;padding:16px}.kh-page h1{margin:0;font-size:25px}.kh-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.kh-kpis>div{background:var(--bs-panel);border:1px solid var(--bs-line);border-radius:13px;padding:14px}.kh-kpis strong{display:block;font-size:22px;color:var(--bs-accent)}.kh-kpis span{font-size:12px;color:var(--bs-muted)}.kh-booking-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kh-booking{background:var(--bs-panel);border:1px solid var(--bs-line);border-radius:15px;padding:15px;min-width:0}.kh-booking-head{display:flex;justify-content:space-between;gap:10px}.kh-booking-head h3{margin:3px 0}.kh-booking-head p,.kh-booking-head small{margin:0;color:var(--bs-muted);font-size:12px}.kh-status{height:max-content;padding:5px 9px;border-radius:20px;background:#36302b;color:#e8c4a7;font-size:11px;font-weight:750}.kh-booking-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;padding:11px 0;border-block:1px solid var(--bs-line)}.kh-booking-dates small{display:block;color:var(--bs-muted);font-size:9px;letter-spacing:1px}.kh-booking-lines{font-size:13px;line-height:1.8}.kh-booking-money{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:var(--bs-muted);font-size:12px}.kh-damage{background:#38251e;border-radius:8px;padding:9px;color:#f0c3a8;font-size:12px}.kh-form{max-width:760px}.kh-form h2{margin-top:0}.kh-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kh-form label,.kh-stock-picker label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;margin:8px 0}.kh-form input,.kh-form select,.kh-form textarea,.kh-stock-picker select,.kh-stock-picker input{width:100%;padding:10px;border:1px solid var(--bs-line);border-radius:8px;background:var(--bs-surface);color:var(--bs-ink);font:inherit}.kh-form .kh-check{flex-direction:row;align-items:center;gap:8px}.kh-form .kh-check input{width:auto}.kh-stock-picker{border:1px solid var(--bs-line);border-radius:12px;padding:12px;margin:14px 0}.kh-stock-picker h3{margin:0 0 8px}.kh-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--bs-line)}.kh-line small{display:block;color:var(--bs-muted);font-size:11px}
+@media(max-width:680px){.kh-booking-list{grid-template-columns:1fr}.kh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kh-form-grid{grid-template-columns:1fr}.kh-page{padding:12px}}
+</style>
 </head>
 <body>
 <header class="bs-shell-header">
@@ -1230,6 +1234,7 @@ button:not(.secondary):not(.menu-drawer-close):hover{background:#b65d27}
 <aside id="backstageMenuDrawer" aria-label="Main navigation" aria-hidden="true">
  <div class="menu-drawer-head"><div><strong>KRAKON</strong><small>Operations Platform</small></div><button class="menu-drawer-close secondary" onclick="closeBackstageMenu()" aria-label="Close menu">×</button></div>
  <div class="menu-drawer-label">MANAGEMENT</div>
+ <button class="menu-drawer-link" data-page="dryHire" onclick="menuShowPage('dryHire')"><span class="menu-icon">🧰</span>Dry Hire</button>
  <button class="menu-drawer-link" data-page="equipment" onclick="menuShowPage('equipment')"><span class="menu-icon">📦</span>Equipment</button>
  <button class="menu-drawer-link" data-page="vehicles" onclick="menuShowPage('vehicles')"><span class="menu-icon">🚐</span>Vehicles</button>
  <button class="menu-drawer-link" data-page="crewManagement" onclick="menuShowPage('crewManagement')"><span class="menu-icon">👥</span>Crew Management <span aria-hidden="true" class="menu-lock-icon" aria-label="Director access required" style="margin-left:auto">🔒</span></button>
@@ -1252,6 +1257,7 @@ button:not(.secondary):not(.menu-drawer-close):hover{background:#b65d27}
 <section id="dashboard"></section>
 <section id="create" class="hidden"></section>
 <section id="equipment" class="hidden"></section>
+<section id="dryHire" class="hidden"></section>
 <section id="vehicles" class="hidden"></section>
 <section id="events" class="hidden"></section>
 <section id="jobs" class="hidden"></section>
