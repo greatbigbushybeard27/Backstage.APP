@@ -1,0 +1,18 @@
+{
+  "name": "Pricing & Rate Cards",
+  "version": 1,
+  "status": "active",
+  "dependencies": [
+    "jobs",
+    "equipment"
+  ],
+  "dataContracts": {
+    "rateCards": "Central rate catalogue for equipment, Dry Hire, labour, transport and services.",
+    "tax": "Configurable VAT registration state and standard/reduced/zero/exempt treatments.",
+    "snapshots": "Quotes and invoices must store immutable copies of unit price, discount and tax treatment at creation."
+  },
+  "scripts": [
+    "../../js/legacy/42-krakon-pricing.js"
+  ],
+  "styles": []
+}
