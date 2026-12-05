@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10100f">
+<title>KRAKON | Business Setup</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#10100f;--panel:#191817;--panel2:#211e1b;--line:#39312b;--text:#f5f0eb;--muted:#b3a79d;--copper:#c88755;--copper2:#e0a578;--danger:#e27b70;--ok:#83c49a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#35251b 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 70px}.brand{display:flex;align-items:center;gap:12px;margin:10px 0 34px}.mark{width:46px;height:46px;border:1px solid #795438;border-radius:14px;display:grid;place-items:center;color:var(--copper2);font-size:25px;font-weight:900}.word{font-weight:900;letter-spacing:.22em;font-size:20px}.eyebrow{color:var(--copper2);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 6px}.intro{max-width:660px;color:var(--muted);margin:0 0 24px}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:16px;align-items:start}.panel{background:linear-gradient(150deg,#211e1b,#171615);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 50px #0004}.tabs{display:flex;gap:7px;margin:0 0 18px}.tabs button,.btn{border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:#29231e;color:var(--text);font-weight:750;cursor:pointer}.tabs button.active,.btn.primary{background:var(--copper);border-color:var(--copper);color:#160f0a}.btn:disabled{opacity:.5;cursor:not-allowed}.field{margin:13px 0}.field label{display:block;font-size:12px;font-weight:750;color:#d9cabe;margin-bottom:6px}.field input,.field select{width:100%;background:#100f0e;color:var(--text);border:1px solid #514238;border-radius:10px;padding:12px 13px;font:inherit;min-height:46px}.field input:focus,.field select:focus{outline:2px solid #c8875577;border-color:var(--copper)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint,.muted{font-size:12px;color:var(--muted)}.message{padding:11px 13px;border-radius:10px;margin:12px 0;background:#2b241e;border:1px solid #5d4938;color:#ead4c2;white-space:pre-wrap}.message.error{background:#321e1c;border-color:#78413a;color:#ffc0b7}.message.success{background:#19291f;border-color:#376449;color:#b7e4c4}.hidden{display:none!important}.side-list{display:grid;gap:12px;margin-top:16px}.side-item{display:flex;gap:10px;align-items:flex-start}.num{flex:0 0 27px;height:27px;border-radius:9px;background:#34271e;color:var(--copper2);display:grid;place-items:center;font-weight:850}.side-item b{display:block;font-size:13px}.side-item span{display:block;color:var(--muted);font-size:12px}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #355842;background:#19281e;color:#a9dfb8;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.status:before{content:'';width:7px;height:7px;border-radius:50%;background:#75c58e}.business{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#141210}.business strong{display:block}.business small{color:var(--muted)}.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}.footer{color:#83766d;font-size:11px;margin-top:20px}.full{width:100%}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.wrap{padding:18px 13px 50px}.panel{padding:17px}.brand{margin-bottom:25px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="mark">K</div><div><div class="word">KRAKON</div><div class="eyebrow">Event operations platform</div></div></div>
+  <div class="toprow"><div><div class="eyebrow">Workspace setup</div><h1>Your business.<br>Your operation.</h1></div><span class="status">Secure workspace</span></div>
+  <p class="intro">Create your KRAKON owner account, register your business and establish its own company details, currency, tax jurisdiction and document defaults.</p>
+  <div class="layout">
+    <section class="panel">
+      <div id="authPanel">
+        <div class="tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="signupTab" type="button">Create account</button></div>
+        <form id="authForm">
+          <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+          <div class="field"><label for="password">Password</label><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div>
+          <button id="authSubmit" class="btn primary full" type="submit">Sign in</button>
+        </form>
+        <div id="authMessage" class="message hidden" role="status"></div>
+      </div>
+      <div id="workspacePanel" class="hidden">
+        <div class="toprow"><div><div class="eyebrow">Signed in</div><h2 id="signedInEmail"></h2></div><button id="signOut" class="btn" type="button">Sign out</button></div>
+        <div id="businessList"></div><div id="ownerDashboard" class="hidden"></div>
+        <div id="createBusinessPanel">
+          <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+          <div class="eyebrow">First step</div><h2>Register your business</h2>
+          <p class="muted">Each business gets its own data boundary, owner role, permissions, company profile and document settings.</p>
+          <form id="businessForm">
+            <div class="field"><label for="businessName">Business / legal name</label><input id="businessName" maxlength="160" required placeholder="Your registered business name"></div>
+            <div class="field"><label for="tradingName">Trading name <span class="muted">(optional)</span></label><input id="tradingName" maxlength="160" placeholder="Name customers know"></div>
+            <div class="two">
+              <div class="field"><label for="country">Registration country</label><select id="country" required><option value="">Choose country</option><option value="GG">Guernsey</option><option value="GB">United Kingdom</option><option value="IE">Ireland</option><option value="FR">France</option><option value="DE">Germany</option><option value="NL">Netherlands</option><option value="ES">Spain</option><option value="PT">Portugal</option><option value="US">United States</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="NZ">New Zealand</option><option value="SG">Singapore</option><option value="AE">United Arab Emirates</option><option value="OTHER">Other (contact support)</option></select></div>
+              <div class="field"><label for="currency">Default currency</label><select id="currency" required><option value="GBP">GBP · Pound sterling</option><option value="EUR">EUR · Euro</option><option value="USD">USD · US dollar</option><option value="CAD">CAD · Canadian dollar</option><option value="AUD">AUD · Australian dollar</option><option value="NZD">NZD · New Zealand dollar</option><option value="SGD">SGD · Singapore dollar</option><option value="AED">AED · UAE dirham</option></select></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="timezone">Time zone</label><select id="timezone" required><option value="Europe/Guernsey">Guernsey</option><option value="Europe/London">London</option><option value="Europe/Dublin">Dublin</option><option value="Europe/Paris">Paris</option><option value="Europe/Berlin">Berlin</option><option value="America/New_York">New York</option><option value="America/Los_Angeles">Los Angeles</option><option value="Australia/Sydney">Sydney</option><option value="Pacific/Auckland">Auckland</option><option value="Asia/Singapore">Singapore</option><option value="Asia/Dubai">Dubai</option><option value="UTC">UTC</option></select></div>
+              <div class="field"><label for="contactEmail">Business email <span class="muted">(optional)</span></label><input id="contactEmail" type="email" placeholder="office@company.com"></div>
+            </div>
+            <button id="createBusiness" class="btn primary full" type="submit">Create business workspace</button>
+          </form>
+        </div>
+        <div id="businessMessage" class="message hidden" role="status"></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="eyebrow">Built for multiple businesses</div><h2>One account. Separate companies.</h2>
+      <p class="muted">Your login can belong to more than one business. Each workspace keeps its own company identity, team, financial settings and records.</p>
+      <div class="side-list">
+        <div class="side-item"><div class="num">1</div><div><b>Owner access</b><span>Your first account becomes the business owner.</span></div></div>
+        <div class="side-item"><div class="num">2</div><div><b>Business separation</b><span>Database policies keep each company's records isolated.</span></div></div>
+        <div class="side-item"><div class="num">3</div><div><b>Local settings</b><span>Country, currency, time zone and tax setup belong to each business.</span></div></div>
+        <div class="side-item"><div class="num">4</div><div><b>Commercial documents</b><span>Quote and invoice numbering, terms and branding are configured separately.</span></div></div>
+      </div>
+      <p class="footer">KRAKON is currently in its early setup phase. Tax rules and legal document requirements must be checked for each operating jurisdiction before issuing live documents.</p>
+    </aside>
+  </div>
+</div>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://rureibybwgqyzulvicnl.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8Hvr3IydxMhLrBJNt8h7CA_EQPvHGgk';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let mode = 'login';
+  const $ = id => document.getElementById(id);
+  function message(id,text,type=''){const el=$(id);el.textContent=text;el.className='message'+(type?' '+type:'');}
+  function clearMessage(id){const el=$(id);el.textContent='';el.className='message hidden';}
+  function setMode(next){mode=next;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('authSubmit').textContent=mode==='login'?'Sign in':'Create owner account';$('password').autocomplete=mode==='login'?'current-password':'new-password';clearMessage('authMessage');}
+  $('loginTab').addEventListener('click',()=>setMode('login'));
+  $('signupTab').addEventListener('click',()=>setMode('signup'));
+  $('authForm').addEventListener('submit',async e=>{
+    e.preventDefault();clearMessage('authMessage');$('authSubmit').disabled=true;
+    const email=$('email').value.trim(),password=$('password').value;
+    try{
+      if(mode==='signup'){
+        const {data,error}=await client.auth.signUp({email,password});
+        if(error)throw error;
+        if(data.session){message('authMessage','Account created. You are signed in.','success');await refreshSession();}
+        else message('authMessage','Account created. Check your email for the verification link, then return here to sign in.','success');
+      }else{
+        const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await refreshSession();
+      }
+    }catch(err){message('authMessage',err.message||'Authentication failed.','error');}
+    finally{$('authSubmit').disabled=false;}
+  });
+  $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await refreshSession();});
+  $('businessForm').addEventListener('submit',async e=>{
+    e.preventDefault();clearMessage('businessMessage');$('createBusiness').disabled=true;
+    const country=$('country').value;
+    if(!country||country==='OTHER'){message('businessMessage','Please choose a supported registration country. More countries can be added as their tax and compliance settings are verified.','error');$('createBusiness').disabled=false;return;}
+    const payload={
+      p_name:$('businessName').value.trim(),
+      p_registration_country:country,
+      p_default_currency:$('currency').value,
+      p_timezone:$('timezone').value,
+      p_trading_name:$('tradingName').value.trim()||null,
+      p_contact_email:$('contactEmail').value.trim()||null
+    };
+    try{
+      const {data,error}=await client.rpc('krakon_create_business',payload);
+      if(error)throw error;
+      message('businessMessage','Business workspace created successfully. Your owner role, permissions, company profile and document defaults are ready.','success');
+      $('businessForm').reset();await loadBusinesses();
+    }catch(err){message('businessMessage',err.message||'Could not create the business workspace.','error');}
+    finally{$('createBusiness').disabled=false;}
+  });
+  async function loadBusinesses(){
+    const {data,error}=await client.from('krakon_businesses').select('id,name,registration_country,default_currency,timezone,created_at').order('created_at',{ascending:true});
+    if(error){$('businessList').innerHTML='<div class="message error"></div>';$('businessList').firstChild.textContent=error.message;return;}
+    const list=$('businessList');list.innerHTML='';$('ownerDashboard').classList.toggle('hidden',!data.length);$('ownerDashboard').innerHTML='';
+    if(!data.length){$('createBusinessPanel').classList.remove('hidden');return;}
+    const heading=document.createElement('div');heading.className='eyebrow';heading.textContent='Your workspaces';list.appendChild(heading);
+    data.forEach(b=>{
+      const card=document.createElement('div');card.className='business';
+      const title=document.createElement('strong');title.textContent=b.name;
+      const meta=document.createElement('small');meta.textContent=[b.registration_country,b.default_currency,b.timezone].join(' · ');
+      card.append(title,meta);list.appendChild(card);
+    });
+    $('createBusinessPanel').classList.remove('hidden');
+  }
+  async function openOwnerWorkspace(business){
+    const dashboard=$('ownerDashboard');dashboard.innerHTML='';
+    const head=document.createElement('div');head.className='eyebrow';head.textContent='Owner dashboard';
+    const title=document.createElement('h2');title.textContent=business.name;
+    const desc=document.createElement('p');desc.className='muted';desc.textContent='Your company workspace is active. This is the starting point for company settings, team access and operational modules.';
+    const grid=document.createElement('div');grid.className='side-list';
+    const items=[
+      ['Company profile','Trading details, registered address, contacts and logo.'],
+      ['Tax & jurisdiction','Country-specific tax registration and tax treatment.'],
+      ['Documents','Quote and invoice numbering, terms and branding.'],
+      ['Team & permissions','Owner access is ready. Staff roles and invitations are the next setup stage.']
+    ];
+    items.forEach(([name,detail],i)=>{const row=document.createElement('div');row.className='business';const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=detail;row.append(strong,small);grid.appendChild(row);});
+    const actions=document.createElement('div');actions.className='actions';
+    const team=document.createElement('button');team.type='button';team.className='btn primary';team.textContent='Team & permissions';team.addEventListener('click',()=>renderTeamManager(business));
+    actions.append(team);
+    const settings=document.createElement('button');settings.type='button';settings.className='btn primary';settings.textContent='Company & document settings';settings.addEventListener('click',()=>renderCompanySettings(business));
+    const back=document.createElement('button');back.type='button';back.className='btn';back.textContent='Back to workspaces';back.addEventListener('click',()=>dashboard.classList.add('hidden'));
+    actions.append(settings,back);
+    dashboard.append(head,title,desc,grid,actions);dashboard.classList.remove('hidden');dashboard.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  async function renderCompanySettings(business){
+    const dashboard=$('ownerDashboard');dashboard.innerHTML='<div class="eyebrow">Company settings</div><h2></h2><p class="muted">Loading your saved business details…</p>';dashboard.querySelector('h2').textContent=business.name;
+    const [{data:profile,error:profileError},{data:docs,error:docsError},{data:tax,error:taxError}]=await Promise.all([
+      client.from('krakon_company_profiles').select('*').eq('business_id',business.id).single(),
+      client.from('krakon_document_settings').select('*').eq('business_id',business.id).single(),
+      client.from('krakon_tax_profiles').select('*').eq('business_id',business.id).order('created_at',{ascending:true}).limit(1).maybeSingle()
+    ]);
+    if(profileError||docsError){dashboard.innerHTML='<div class="message error"></div>';dashboard.firstChild.textContent=(profileError||docsError).message;return;}
+    const address=profile.registered_address||{};
+    const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+    dashboard.innerHTML=`
+      <div class="eyebrow">Company identity</div><h2>Company & document settings</h2>
+      <p class="muted">These details are stored separately for each business. Issued quotes and invoices will later keep their own snapshots.</p>
+      <form id="companySettingsForm" class="business">
+        <div class="field"><label>Trading name</label><input name="trading_name" maxlength="160" value="${esc(profile.trading_name)}" required></div>
+        <div class="field"><label>Legal company name</label><input name="legal_name" maxlength="160" value="${esc(profile.legal_name)}"></div>
+        <div class="two"><div class="field"><label>Company registration number</label><input name="registration_number" value="${esc(profile.registration_number)}"></div><div class="field"><label>VAT / tax registration number</label><input name="vat_tax_number" value="${esc(profile.vat_tax_number)}"></div></div>
+        <div class="field"><label>Registered address</label><input name="address_line1" placeholder="Address line 1" value="${esc(address.line1)}"><input name="address_line2" placeholder="Address line 2" value="${esc(address.line2)}"></div>
+        <div class="two"><div class="field"><label>Town / city</label><input name="city" value="${esc(address.city)}"></div><div class="field"><label>Postcode</label><input name="postal_code" value="${esc(address.postal_code)}"></div></div>
+        <div class="field"><label>Country / region</label><input name="address_country" value="${esc(address.country||business.registration_country)}"></div>
+        <div class="two"><div class="field"><label>Business email</label><input name="contact_email" type="email" value="${esc(profile.contact_email)}"></div><div class="field"><label>Business phone</label><input name="contact_phone" value="${esc(profile.contact_phone)}"></div></div>
+        <div class="field"><label>Website</label><input name="website_url" type="url" value="${esc(profile.website_url)}" placeholder="https://"></div>
+        <div class="field"><label>Default currency</label><select name="default_currency">${['GBP','EUR','USD','CAD','AUD','NZD','SGD','AED'].map(x=>'<option '+(x===profile.default_currency?'selected':'')+'>'+x+'</option>').join('')}</select></div>
+        <button class="btn primary full" type="submit">Save company profile</button>
+      </form>
+      <form id="documentSettingsForm" class="business">
+        <div class="eyebrow">Quotes & invoices</div><h2>Document defaults</h2>
+        <div class="two"><div class="field"><label>Quote prefix</label><input name="quote_prefix" value="${esc(docs.quote_prefix)}"></div><div class="field"><label>Invoice prefix</label><input name="invoice_prefix" value="${esc(docs.invoice_prefix)}"></div></div>
+        <div class="two"><div class="field"><label>Next quote number</label><input name="next_quote_number" type="number" min="1" value="${docs.next_quote_number}"></div><div class="field"><label>Next invoice number</label><input name="next_invoice_number" type="number" min="1" value="${docs.next_invoice_number}"></div></div>
+        <div class="two"><div class="field"><label>Payment terms (days)</label><input name="default_payment_terms_days" type="number" min="0" max="365" value="${docs.default_payment_terms_days}"></div><div class="field"><label>Quote validity (days)</label><input name="quote_validity_days" type="number" min="1" max="365" value="${docs.quote_validity_days}"></div></div>
+        <div class="field"><label>Default deposit (%)</label><input name="default_deposit_percent" type="number" min="0" max="100" step=".01" value="${docs.default_deposit_percent}"></div>
+        <div class="field"><label>Hire terms</label><textarea name="terms_hire" rows="3">${esc(docs.terms_hire)}</textarea></div>
+        <div class="field"><label>Payment terms</label><textarea name="terms_payment" rows="3">${esc(docs.terms_payment)}</textarea></div>
+        <div class="field"><label>Cancellation policy</label><textarea name="terms_cancellation" rows="3">${esc(docs.terms_cancellation)}</textarea></div>
+        <div class="field"><label>Damage / loss terms</label><textarea name="terms_damage_loss" rows="3">${esc(docs.terms_damage_loss)}</textarea></div>
+        <div class="field"><label>Late payment terms</label><textarea name="terms_late_payment" rows="3">${esc(docs.terms_late_payment)}</textarea></div>
+        <div class="field"><label>Document footer</label><textarea name="footer_text" rows="2">${esc(docs.footer_text)}</textarea></div>
+        <button class="btn primary full" type="submit">Save document defaults</button>
+      </form>
+      <form id="taxSettingsForm" class="business">
+        <div class="eyebrow">Tax jurisdiction</div><h2>Tax profile</h2>
+        <p class="muted">Set the applicable tax treatment for this business. Confirm the correct local rules with your accountant before issuing tax documents.</p>
+        <div class="two"><div class="field"><label>Tax name</label><input name="tax_name" value="${esc(tax?.tax_name||'VAT')}" required></div><div class="field"><label>Tax registration number</label><input name="registration_number" value="${esc(tax?.registration_number||'')}"></div></div>
+        <div class="two"><div class="field"><label>Default rate (%)</label><input name="default_rate" type="number" min="0" max="100" step=".01" value="${tax?.default_rate??0}"></div><div class="field"><label>Effective from</label><input name="effective_from" type="date" value="${esc(tax?.effective_from||'')}"></div></div>
+        <label style="display:flex;gap:9px;align-items:center;margin:10px 0"><input name="is_registered" type="checkbox" style="width:auto;margin:0" ${tax?.is_registered?'checked':''}> Business is registered for this tax</label>
+        <label style="display:flex;gap:9px;align-items:center;margin:10px 0"><input name="prices_include_tax" type="checkbox" style="width:auto;margin:0" ${tax?.prices_include_tax?'checked':''}> Standard prices include tax</label>
+        <button class="btn primary full" type="submit">Save tax profile</button>
+      </form>
+      <div id="settingsMessage" class="message hidden" role="status"></div>
+      <button id="settingsBack" class="btn">Back to owner dashboard</button>`;
+    const val=(form,name)=>form.elements[name].value.trim();
+    $('companySettingsForm').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;const a={line1:val(form,'address_line1'),line2:val(form,'address_line2'),city:val(form,'city'),postal_code:val(form,'postal_code'),country:val(form,'address_country')};
+      const payload={business_id:business.id,trading_name:val(form,'trading_name'),legal_name:val(form,'legal_name')||null,registration_number:val(form,'registration_number')||null,vat_tax_number:val(form,'vat_tax_number')||null,registered_address:a,contact_email:val(form,'contact_email')||null,contact_phone:val(form,'contact_phone')||null,website_url:val(form,'website_url')||null,default_currency:val(form,'default_currency'),timezone:business.timezone||'UTC',updated_at:new Date().toISOString()};
+      const {error}=await client.from('krakon_company_profiles').upsert(payload,{onConflict:'business_id'});showSettingsResult(error,'Company profile saved.');
+    });
+    $('documentSettingsForm').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;const payload={business_id:business.id,quote_prefix:val(form,'quote_prefix'),invoice_prefix:val(form,'invoice_prefix'),next_quote_number:Number(val(form,'next_quote_number')),next_invoice_number:Number(val(form,'next_invoice_number')),default_payment_terms_days:Number(val(form,'default_payment_terms_days')),quote_validity_days:Number(val(form,'quote_validity_days')),default_deposit_percent:Number(val(form,'default_deposit_percent')),terms_hire:val(form,'terms_hire')||null,terms_payment:val(form,'terms_payment')||null,terms_cancellation:val(form,'terms_cancellation')||null,terms_damage_loss:val(form,'terms_damage_loss')||null,terms_late_payment:val(form,'terms_late_payment')||null,footer_text:val(form,'footer_text')||null,updated_at:new Date().toISOString()};
+      const {error}=await client.from('krakon_document_settings').upsert(payload,{onConflict:'business_id'});showSettingsResult(error,'Document defaults saved.');
+    });
+    $('taxSettingsForm').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;const payload={business_id:business.id,jurisdiction_code:business.registration_country,tax_name:val(form,'tax_name'),registration_number:val(form,'registration_number')||null,default_rate:Number(val(form,'default_rate')),effective_from:val(form,'effective_from')||null,is_registered:form.elements.is_registered.checked,prices_include_tax:form.elements.prices_include_tax.checked,updated_at:new Date().toISOString()};
+      const {error}=tax?.id?await client.from('krakon_tax_profiles').update(payload).eq('id',tax.id):await client.from('krakon_tax_profiles').insert(payload);showSettingsResult(error,'Tax profile saved.');
+    });
+    $('settingsBack').addEventListener('click',()=>openOwnerWorkspace(business));
+    function showSettingsResult(error,success){const box=$('settingsMessage');box.textContent=error?(error.message||'Could not save settings.'):success;box.className='message '+(error?'error':'success');}
+  }
+
+  async function renderTeamManager(business){
+    const dashboard=$('ownerDashboard');
+    dashboard.innerHTML='<div class="eyebrow">Team administration</div><h2></h2><p class="muted">Loading team, roles and permissions…</p>';
+    dashboard.querySelector('h2').textContent=business.name;
+    const [{data:roles,error:rolesError},{data:members,error:membersError},{data:catalog,error:catalogError}]=await Promise.all([
+      client.from('krakon_business_roles').select('id,role_key,name,is_system').eq('business_id',business.id).order('is_system',{ascending:false}).order('name'),
+      client.from('krakon_business_memberships').select('id,user_id,member_email,role_id,status,created_at').eq('business_id',business.id).order('created_at'),
+      client.from('krakon_permission_catalog').select('permission_key,category,description').order('category').order('permission_key')
+    ]);
+    if(rolesError||membersError||catalogError){
+      dashboard.innerHTML='<div class="message error"></div><button id="teamBack" class="btn">Back</button>';
+      dashboard.querySelector('.message').textContent=(rolesError||membersError||catalogError).message;
+      $('teamBack').addEventListener('click',()=>openOwnerWorkspace(business));return;
+    }
+    const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+    dashboard.innerHTML='<div class="eyebrow">Team administration</div><h2></h2><p class="muted">Manage who can access this business and what each role can do. Owner permissions are protected.</p>';
+    dashboard.querySelector('h2').textContent=business.name;
+    const invite=document.createElement('form');invite.className='business';
+    invite.innerHTML='<div class="eyebrow">Invite a team member</div><div class="field"><label>Email address</label><input name="email" type="email" required placeholder="person@company.com"></div><div class="field"><label>Assign role</label><select name="role_id" required></select></div><button class="btn primary full" type="submit">Send invitation email</button><div class="message hidden" role="status"></div>';
+    const roleSelect=invite.elements.role_id;
+    roles.filter(r=>r.role_key!=='owner').forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.name;roleSelect.append(o);});
+    if(!roleSelect.options.length){const o=document.createElement('option');o.value='';o.textContent='Create a staff role first';roleSelect.append(o);}
+    invite.addEventListener('submit',async e=>{
+      e.preventDefault();const box=invite.querySelector('.message');box.className='message';box.textContent='Sending invitation…';
+      const {data,error}=await client.functions.invoke('krakon-team',{body:{action:'invite',business_id:business.id,role_id:roleSelect.value,email:invite.elements.email.value.trim()}});
+      box.textContent=error?(error.message||'Invitation failed.'):(data.existing_account?('Added '+data.email+' as a pending member. They can sign in with their existing KRAKON account to activate this workspace.'):( 'Invitation email sent to '+data.email+'. It will become active after they accept and sign in.'));
+      box.className='message '+(error?'error':'success');
+    });
+    dashboard.append(invite);
+    const rolePanel=document.createElement('section');rolePanel.className='business';
+    rolePanel.innerHTML='<div class="eyebrow">Custom roles</div><h2>Role manager</h2><form id="newRoleForm"><div class="field"><label>New role name</label><input name="name" maxlength="80" required placeholder="e.g. Event Manager"></div><button class="btn" type="submit">Create role</button></form><div id="roleList" class="side-list"></div>';
+    const roleList=rolePanel.querySelector('#roleList');
+    roles.forEach(role=>{
+      const row=document.createElement('div');row.className='business';
+      const title=document.createElement('div');title.className='toprow';
+      const name=document.createElement('strong');name.textContent=role.name+(role.is_system?' · System role':'');
+      const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent=role.is_system?'Protected':'Edit permissions';edit.disabled=role.is_system;
+      title.append(name,edit);row.append(title);
+      if(!role.is_system) edit.addEventListener('click',()=>editRolePermissions(role));
+      roleList.append(row);
+    });
+    rolePanel.querySelector('#newRoleForm').addEventListener('submit',async e=>{
+      e.preventDefault();const name=e.currentTarget.elements.name.value.trim();
+      const key='custom_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,48)+'_'+Math.random().toString(36).slice(2,7);
+      const {error}=await client.from('krakon_business_roles').insert({business_id:business.id,role_key:key,name,is_system:false});
+      if(error){alert(error.message);return;}renderTeamManager(business);
+    });
+    dashboard.append(rolePanel);
+    async function editRolePermissions(role){
+      const {data:grants,error}=await client.from('krakon_role_permissions').select('permission_key,granted').eq('business_id',business.id).eq('role_id',role.id);
+      if(error){alert(error.message);return;}
+      const granted=new Set((grants||[]).filter(x=>x.granted).map(x=>x.permission_key));
+      const panel=document.createElement('div');panel.className='business';
+      const heading=document.createElement('h2');heading.textContent='Permissions · '+role.name;panel.append(heading);
+      const grouped={};catalog.forEach(p=>(grouped[p.category]??=[]).push(p));
+      Object.entries(grouped).forEach(([category,items])=>{
+        const h=document.createElement('div');h.className='eyebrow';h.style.marginTop='15px';h.textContent=category;panel.append(h);
+        items.forEach(p=>{
+          const label=document.createElement('label');label.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)';
+          const cb=document.createElement('input');cb.type='checkbox';cb.checked=granted.has(p.permission_key);cb.dataset.permission=p.permission_key;cb.style.cssText='width:auto;margin-top:4px';
+          const text=document.createElement('span');text.innerHTML='<b>'+esc(p.permission_key)+'</b><br><small class="muted">'+esc(p.description)+'</small>';
+          label.append(cb,text);panel.append(label);
+        });
+      });
+      const save=document.createElement('button');save.type='button';save.className='btn primary';save.textContent='Save permissions';
+      const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent='Cancel';
+      const status=document.createElement('div');status.className='message hidden';
+      panel.append(save,cancel,status);rolePanel.append(panel);
+      cancel.addEventListener('click',()=>panel.remove());
+      save.addEventListener('click',async()=>{
+        save.disabled=true;status.className='message';status.textContent='Saving role permissions…';
+        const rows=[...panel.querySelectorAll('input[data-permission]')].map(cb=>({business_id:business.id,role_id:role.id,permission_key:cb.dataset.permission,granted:cb.checked}));
+        const {error:deleteError}=await client.from('krakon_role_permissions').delete().eq('business_id',business.id).eq('role_id',role.id);
+        const {error:insertError}=deleteError?{error:deleteError}:await client.from('krakon_role_permissions').insert(rows);
+        status.textContent=(deleteError||insertError)?.message||'Permissions saved.';
+        status.className='message '+(deleteError||insertError?'error':'success');save.disabled=false;
+      });
+    }
+    const memberPanel=document.createElement('section');memberPanel.className='business';
+    memberPanel.innerHTML='<div class="eyebrow">Business members</div><h2>Team access</h2><div id="memberRows"></div>';
+    const memberRows=memberPanel.querySelector('#memberRows');
+    members.forEach(member=>{
+      const role=roles.find(r=>r.id===member.role_id);
+      const row=document.createElement('div');row.className='toprow';row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap';
+      const info=document.createElement('div');const uid=document.createElement('b');uid.textContent=member.member_email||('User '+member.user_id.slice(0,8));const meta=document.createElement('div');meta.className='muted';meta.textContent=(role?.name||'Unknown role')+' · '+member.status;info.append(uid,meta);row.append(info);
+      if(role?.role_key!=='owner'){
+        const select=document.createElement('select');select.style.cssText='max-width:190px;background:#100f0e;color:var(--text);padding:8px;border:1px solid var(--line);border-radius:8px';
+        roles.filter(r=>r.role_key!=='owner').forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.name;o.selected=r.id===member.role_id;select.append(o);});
+        select.addEventListener('change',async()=>{const {error}=await client.from('krakon_business_memberships').update({role_id:select.value}).eq('id',member.id);if(error){alert(error.message);select.value=member.role_id;}else renderTeamManager(business);});
+        row.append(select);
+      }
+      memberRows.append(row);
+    });
+    dashboard.append(memberPanel);
+    const back=document.createElement('button');back.className='btn';back.textContent='Back to owner dashboard';back.addEventListener('click',()=>openOwnerWorkspace(business));dashboard.append(back);
+  }
+
+  async function refreshSession(){
+    const {data:{session}}=await client.auth.getSession();
+    $('authPanel').classList.toggle('hidden',!!session);
+    $('workspacePanel').classList.toggle('hidden',!session);
+    if(session){$('signedInEmail').textContent=session.user.email||'Account';await client.functions.invoke('krakon-team',{body:{action:'accept'}});await loadBusinesses();}
+  }
+  client.auth.onAuthStateChange((_event,_session)=>{refreshSession();});
+  refreshSession();
+})();
+</script>
+</body>
+</html>
