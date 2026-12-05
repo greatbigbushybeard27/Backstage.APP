@@ -1,9 +1,17 @@
 {
-  "name": "Backstage",
-  "short_name": "Backstage",
+  "name": "KRAKON",
+  "short_name": "KRAKON",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#050806",
-  "theme_color": "#050806",
-  "description": "Modular event operations app for jobs, crew, equipment and vehicles."
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "description": "Business operations platform for jobs, people, equipment and vehicles.",
+  "icons": [
+    {
+      "src": "./assets/krakon-emblem.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
