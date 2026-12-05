@@ -225,7 +225,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
     dashboard.querySelector('h2').textContent=business.name;
     const [{data:roles,error:rolesError},{data:members,error:membersError},{data:catalog,error:catalogError}]=await Promise.all([
       client.from('krakon_business_roles').select('id,role_key,name,is_system').eq('business_id',business.id).order('is_system',{ascending:false}).order('name'),
-      client.from('krakon_business_memberships').select('id,user_id,role_id,status,created_at').eq('business_id',business.id).order('created_at'),
+      client.from('krakon_business_memberships').select('id,user_id,member_email,role_id,status,created_at').eq('business_id',business.id).order('created_at'),
       client.from('krakon_permission_catalog').select('permission_key,category,description').order('category').order('permission_key')
     ]);
     if(rolesError||membersError||catalogError){
@@ -303,7 +303,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
     members.forEach(member=>{
       const role=roles.find(r=>r.id===member.role_id);
       const row=document.createElement('div');row.className='toprow';row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap';
-      const info=document.createElement('div');const uid=document.createElement('b');uid.textContent=member.user_id;const meta=document.createElement('div');meta.className='muted';meta.textContent=(role?.name||'Unknown role')+' · '+member.status;info.append(uid,meta);row.append(info);
+      const info=document.createElement('div');const uid=document.createElement('b');uid.textContent=member.member_email||('User '+member.user_id.slice(0,8));const meta=document.createElement('div');meta.className='muted';meta.textContent=(role?.name||'Unknown role')+' · '+member.status;info.append(uid,meta);row.append(info);
       if(role?.role_key!=='owner'){
         const select=document.createElement('select');select.style.cssText='max-width:190px;background:#100f0e;color:var(--text);padding:8px;border:1px solid var(--line);border-radius:8px';
         roles.filter(r=>r.role_key!=='owner').forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.name;o.selected=r.id===member.role_id;select.append(o);});
