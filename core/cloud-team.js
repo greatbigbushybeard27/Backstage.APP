@@ -1,5 +1,5 @@
 /* Sharing the app, inviting people, approving them, and answering shift offers.
- * The database (supabase/migrations/20261230180000) enforces who may do what. */
+ * The database (supabase/migrations/20261230144936) enforces who may do what. */
 (function () {
   'use strict';
   const el = id => document.getElementById(id);

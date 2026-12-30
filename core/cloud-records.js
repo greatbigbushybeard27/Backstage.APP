@@ -1,5 +1,5 @@
 /* Converts between the app's single `data` object and the KRAKON Core tables
- * (supabase/migrations/20261230141441 and 20261230180000).
+ * (supabase/migrations/20261230141441 and 20261230144936).
  *
  * Pure functions: no network or storage. core/cloud-sync.js does the syncing.
  *
