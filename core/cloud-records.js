@@ -1,0 +1,196 @@
+/* Converts between the app's single `data` object and the KRAKON Core tables
+ * (supabase/migrations/20261230150000_core_operational_records.sql).
+ *
+ * Pure functions: no network or storage. Not loaded by index.html yet.
+ *
+ * A field moves to a column only when the column holds it exactly. Anything
+ * else (such as an empty date) stays in `details`, so nothing is lost.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.KrakonCloudRecords = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const fits = {
+    text: v => typeof v === 'string',
+    amount: v => typeof v === 'number' && Number.isFinite(v) && v >= 0,
+    percent: v => fits.amount(v) && v <= 100,
+    date: v => {
+      if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+      const d = new Date(v + 'T00:00:00Z');
+      return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+    },
+    list: v => Array.isArray(v) && v.every(x => typeof x === 'string'),
+  };
+
+  // app field -> [column, type]
+  const booking = {
+    name: ['name', 'text'], status: ['status', 'text'], progress: ['progress', 'text'],
+    date: ['start_date', 'date'], onsiteDate: ['onsite_date', 'date'], endDate: ['end_date', 'date'],
+    what3words: ['what3words', 'text'], userIds: ['crew_ids', 'list'], vanIds: ['vehicle_ids', 'list'],
+  };
+  const FIELDS = {
+    krakon_customers: { name: ['name', 'text'], type: ['customer_type', 'text'], email: ['email', 'text'], phone: ['phone', 'text'] },
+    krakon_jobs: Object.assign({ displayRef: ['display_ref', 'text'], customerId: ['customer_id', 'text'], avJobId: ['av_sheet_id', 'text'] }, booking),
+    krakon_job_av_sheets: booking,
+    krakon_crew_members: { name: ['name', 'text'], role: ['role', 'text'], staffType: ['staff_type', 'text'] },
+    krakon_crew_private: {},
+    krakon_crew_pay: { standardRate: ['standard_rate', 'amount'], enhanced1Rate: ['enhanced1_rate', 'amount'], enhanced2Rate: ['enhanced2_rate', 'amount'], taxPercent: ['tax_percent', 'percent'] },
+    krakon_timesheets: { userId: ['crew_id', 'text'], date: ['work_date', 'date'], start: ['start_time', 'text'], finish: ['finish_time', 'text'], minutes: ['minutes', 'amount'], rateType: ['rate_type', 'text'], status: ['status', 'text'] },
+    krakon_shifts: { userId: ['crew_id', 'text'], kind: ['kind', 'text'], status: ['status', 'text'], startDate: ['start_date', 'date'], endDate: ['end_date', 'date'], requestId: ['request_id', 'text'] },
+    krakon_shift_requests: { title: ['title', 'text'], status: ['status', 'text'], startDate: ['start_date', 'date'], endDate: ['end_date', 'date'], jobId: ['job_id', 'text'] },
+    krakon_tasks: { title: ['title', 'text'], status: ['status', 'text'], due: ['due_date', 'date'] },
+    krakon_equipment: { name: ['name', 'text'], asset: ['asset', 'text'], category: ['category', 'text'], serial: ['serial', 'text'], qrCode: ['qr_code', 'text'], location: ['location', 'text'], status: ['status', 'text'], totalQty: ['total_qty', 'amount'] },
+    krakon_equipment_allocations: { jobId: ['job_id', 'text'], sourceType: ['source_type', 'text'], qty: ['qty', 'amount'], date: ['start_date', 'date'], endDate: ['end_date', 'date'], status: ['status', 'text'] },
+    krakon_vehicles: { name: ['name', 'text'], registration: ['registration', 'text'] },
+  };
+  const SIMPLE = {
+    customers: 'krakon_customers', events: 'krakon_jobs', jobs: 'krakon_job_av_sheets',
+    staffCalendar: 'krakon_shifts', staffRequests: 'krakon_shift_requests',
+    tasks: 'krakon_tasks', vans: 'krakon_vehicles',
+  };
+  const EQUIPMENT = {
+    items: 'general', portalooEquipment: 'portaloo', furnitureProps: 'furniture', powerEquipment: 'power',
+    paChillersEquipment: 'pa_chillers', marqueeEquipment: 'marquee', handlingEquipment: 'handling',
+  };
+  const HANDLED = new Set([...Object.keys(SIMPLE), ...Object.keys(EQUIPMENT), 'users', 'hours']);
+  const NEEDS_CREW = new Set(['krakon_timesheets', 'krakon_shifts']);
+  // Parents before children, because pay and private rows need their parent row.
+  const TABLE_ORDER = Object.keys(FIELDS).flatMap(t => t === 'krakon_timesheets' ? [t, 'krakon_timesheet_pay'] : [t]);
+
+  function pack(table, record, omit) {
+    const columns = {}, details = {};
+    for (const [column] of Object.values(FIELDS[table])) columns[column] = null;
+    for (const [key, value] of Object.entries(record)) {
+      if (value === undefined || omit.includes(key)) continue;
+      const field = has(FIELDS[table], key) ? FIELDS[table][key] : null;
+      if (field && fits[field[1]](value)) columns[field[0]] = value;
+      else details[key] = value;
+    }
+    return Object.assign(columns, { details });
+  }
+  function unpack(table, row) {
+    const record = {};
+    for (const [key, [column]] of Object.entries(FIELDS[table])) {
+      // The database may return numeric columns as strings.
+      if (row[column] != null) record[key] = ['amount', 'percent'].includes(FIELDS[table][key][1]) ? Number(row[column]) : row[column];
+    }
+    return Object.assign(record, row.details);
+  }
+
+  /* Returns { tables, problems, notMigrated }.
+   * problems:    records that cannot be stored; the caller must not ignore them.
+   * notMigrated: non-empty collections that have no table yet. */
+  function toTables(data, businessId) {
+    if (!businessId) throw new Error('A business id is required');
+    const tables = {}, problems = [], seen = {};
+    TABLE_ORDER.forEach(t => { tables[t] = []; });
+
+    function add(table, collection, record, omit, extra) {
+      const fail = reason => { problems.push({ collection, id: isObject(record) ? record.id : undefined, reason }); return false; };
+      if (!isObject(record)) return fail('not a record');
+      if (typeof record.id !== 'string' || !record.id || record.id.length > 200) return fail('missing or invalid id');
+      seen[table] = seen[table] || new Set();
+      if (seen[table].has(record.id)) return fail('duplicate id');
+      const row = Object.assign({ business_id: businessId, id: record.id }, pack(table, record, ['id', ...omit]), extra);
+      if (NEEDS_CREW.has(table) && !row.crew_id) return fail('no crew member');
+      seen[table].add(record.id);
+      tables[table].push(row);
+      return true;
+    }
+    const list = name => {
+      if (data[name] == null || Array.isArray(data[name])) return data[name] || [];
+      problems.push({ collection: name, reason: 'not a list' });
+      return [];
+    };
+
+    for (const [collection, table] of Object.entries(SIMPLE)) list(collection).forEach(r => add(table, collection, r, []));
+
+    for (const u of list('users')) {
+      const ok = add('krakon_crew_members', 'users', u, ['wageSettings', 'personnel']);
+      if (!ok) continue;
+      const child = { business_id: businessId, crew_id: u.id };
+      for (const [key, table] of [['personnel', 'krakon_crew_private'], ['wageSettings', 'krakon_crew_pay']]) {
+        if (isObject(u[key])) tables[table].push(Object.assign({}, child, pack(table, u[key], [])));
+        else if (u[key] != null) problems.push({ collection: 'users', id: u.id, reason: key + ' is not an object' });
+      }
+    }
+
+    for (const h of list('hours')) {
+      const segments = isObject(h) && Array.isArray(h.segments) ? h.segments : [];
+      if (segments.some(s => !isObject(s))) { problems.push({ collection: 'hours', id: h.id, reason: 'invalid segment' }); continue; }
+      const extra = { segments: segments.map(s => { const copy = Object.assign({}, s); delete copy.rateSnapshot; return copy; }) };
+      if (isObject(h) && !h.status) extra.status = 'Draft';
+      if (!add('krakon_timesheets', 'hours', h, ['segments', 'rateSnapshot'], extra)) continue;
+      const rates = [h.rateSnapshot, ...segments.map(s => s.rateSnapshot)];
+      if (rates.some(r => r != null && !fits.amount(r))) problems.push({ collection: 'hours', id: h.id, reason: 'invalid pay rate' });
+      const rate = r => (fits.amount(r) ? r : null);
+      tables.krakon_timesheet_pay.push({ business_id: businessId, timesheet_id: h.id, rate_snapshot: rate(h.rateSnapshot), segment_rates: segments.map(s => rate(s.rateSnapshot)) });
+    }
+
+    const allocationIds = new Set();
+    for (const [collection, kind] of Object.entries(EQUIPMENT)) {
+      for (const item of list(collection)) {
+        if (!add('krakon_equipment', collection, item, ['allocations'], { kind })) continue;
+        (Array.isArray(item.allocations) ? item.allocations : []).forEach(a => {
+          if (!isObject(a)) { problems.push({ collection, id: item.id, reason: 'invalid allocation' }); return; }
+          // Older allocations have no id, so derive one that survives re-ordering.
+          const base = typeof a.allocationId === 'string' && a.allocationId ? a.allocationId : [item.id, a.jobId, a.date].map(x => x || '-').join(':');
+          let id = base;
+          for (let n = 2; allocationIds.has(id); n++) id = base + '#' + n;
+          allocationIds.add(id);
+          tables.krakon_equipment_allocations.push(Object.assign({ business_id: businessId, id, equipment_id: item.id }, pack('krakon_equipment_allocations', a, [])));
+        });
+      }
+    }
+
+    const notMigrated = Object.keys(data).filter(k => !HANDLED.has(k) && data[k] != null &&
+      (typeof data[k] !== 'object' || Object.keys(data[k]).length > 0));
+    return { tables, problems, notMigrated };
+  }
+
+  /* Rebuilds the app's collections. Rows hidden by permissions are simply
+   * absent, so a crew member may have no wageSettings. */
+  function fromTables(tables) {
+    const live = t => (tables[t] || []).filter(r => !r.deleted_at);
+    const index = (t, key) => new Map(live(t).map(r => [r[key], r]));
+    const record = (t, row) => Object.assign({ id: row.id }, unpack(t, row));
+    const data = {};
+    for (const [collection, table] of Object.entries(SIMPLE)) data[collection] = live(table).map(r => record(table, r));
+
+    const pay = index('krakon_crew_pay', 'crew_id'), personal = index('krakon_crew_private', 'crew_id');
+    data.users = live('krakon_crew_members').map(r => {
+      const u = record('krakon_crew_members', r);
+      if (personal.has(r.id)) u.personnel = unpack('krakon_crew_private', personal.get(r.id));
+      if (pay.has(r.id)) u.wageSettings = unpack('krakon_crew_pay', pay.get(r.id));
+      return u;
+    });
+
+    const rates = index('krakon_timesheet_pay', 'timesheet_id');
+    data.hours = live('krakon_timesheets').map(r => {
+      const h = record('krakon_timesheets', r), p = rates.get(r.id);
+      h.segments = (r.segments || []).map((s, i) => {
+        const rate = p && p.segment_rates[i];
+        return rate == null ? Object.assign({}, s) : Object.assign({}, s, { rateSnapshot: Number(rate) });
+      });
+      if (p && p.rate_snapshot != null) h.rateSnapshot = Number(p.rate_snapshot);
+      return h;
+    });
+
+    const allocations = new Map();
+    live('krakon_equipment_allocations').forEach(r => {
+      if (!allocations.has(r.equipment_id)) allocations.set(r.equipment_id, []);
+      // Give every allocation an id, so it keeps the same row on the next save.
+      allocations.get(r.equipment_id).push(Object.assign({}, unpack('krakon_equipment_allocations', r), { allocationId: r.id }));
+    });
+    for (const [collection, kind] of Object.entries(EQUIPMENT)) {
+      data[collection] = live('krakon_equipment').filter(r => r.kind === kind)
+        .map(r => Object.assign(record('krakon_equipment', r), { allocations: allocations.get(r.id) || [] }));
+    }
+    return data;
+  }
+
+  return { toTables, fromTables, TABLE_ORDER };
+});
