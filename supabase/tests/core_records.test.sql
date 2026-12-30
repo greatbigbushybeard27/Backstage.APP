@@ -23,8 +23,8 @@ select pg_temp.act_as(:owner_b);
 select krakon_create_business('Business B','GB','GBP') as biz_b \gset
 select id as biz_a from krakon_businesses where name='Existing A' \gset
 
-insert into krakon_business_roles (business_id,role_key,name) values (:'biz_a','crew','Crew') returning id as r_crew \gset
-insert into krakon_business_roles (business_id,role_key,name) values (:'biz_a','ops','Ops') returning id as r_ops \gset
+insert into krakon_business_roles (business_id,role_key,name) values (:'biz_a','test_crew','Crew') returning id as r_crew \gset
+insert into krakon_business_roles (business_id,role_key,name) values (:'biz_a','test_ops','Ops') returning id as r_ops \gset
 insert into krakon_role_permissions (business_id,role_id,permission_key,granted) select :'biz_a',:'r_crew',k,true from unnest(array['jobs.view','crew.hours.view_own','crew.availability.manage_own']) k;
 insert into krakon_role_permissions (business_id,role_id,permission_key,granted) select :'biz_a',:'r_ops',k,true from unnest(array['jobs.view','jobs.edit','crew.view','crew.manage','crew.hours.view_all','crew.hours.approve']) k;
 insert into krakon_business_memberships (business_id,user_id,role_id,status) values

@@ -14,18 +14,17 @@ const sql = q => execSync(process.env.TEST_PSQL, { input: q }).toString().trim()
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const token = sub => { const body = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 3600 }); return body + '.' + crypto.createHmac('sha256', process.env.API_JWT_SECRET).update(body).digest('base64url'); };
 const people = { 'owner@example.com': crypto.randomUUID(), 'crew@example.com': crypto.randomUUID() };
-const supabaseJs = fs.readFileSync(require.resolve('@supabase/supabase-js').replace(/dist.*/, 'dist/umd/supabase.js'));
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
 
 (async () => {
   Object.values(people).forEach(id => sql(`insert into auth.users values ('${id}')`));
   const [owner, crew] = Object.values(people);
   const biz = sql(`select set_config('request.jwt.claim.sub','${owner}',false); select krakon_create_business('Browser Test','GG','GBP');`).split('\n').pop();
-  const role = sql(`insert into krakon_business_roles (business_id,role_key,name) values ('${biz}','crew','Site crew') returning id`);
+  const role = sql(`insert into krakon_business_roles (business_id,role_key,name) values ('${biz}','site_crew','Site crew') returning id`);
   sql(`insert into krakon_role_permissions (business_id,role_id,permission_key) select '${biz}','${role}',unnest(array['jobs.view','crew.hours.view_own','crew.availability.manage_own']);
        insert into krakon_business_memberships (business_id,user_id,role_id) values ('${biz}','${crew}','${role}')`);
 
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.css': 'text/css' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.css': 'text/css', '.webmanifest': 'application/manifest+json' };
   const server = http.createServer((q, r) => {
     const file = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
     if (!file.startsWith(ROOT) || !fs.existsSync(file)) return r.writeHead(404).end();
@@ -36,8 +35,12 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
   const browser = await chromium.launch();
   const errors = [];
 
-  async function open(email, seed) {
-    const context = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
+  const meta = {};
+  const account = who => ({ id: people[who], email: who, aud: 'authenticated', role: 'authenticated', user_metadata: meta[who] || {}, identities: [{ id: '1' }] });
+  const signedIn = who => ({ access_token: token(people[who]), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: account(who) });
+  async function device(email, { seed, serviceWorkers = 'block' } = {}) {
+    const context = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers });
+    context.setDefaultTimeout(10000);
     const page = await context.newPage();
     page.on('pageerror', e => errors.push(email + ': ' + e.message));
     page.dialogs = [];
@@ -45,21 +48,32 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     await context.route(u => u.host !== new URL(site).host, async route => {
       const request = route.request(), url = new URL(request.url());
       if (page.offline) return route.abort('internetdisconnected');
-      if (url.href.includes('@supabase/supabase-js')) return route.fulfill({ contentType: 'text/javascript', body: supabaseJs });
       if (!url.host.endsWith('.supabase.co')) return route.abort();
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors });
       if (url.pathname.startsWith('/auth/v1/token')) {
-        const who = (request.postDataJSON() || {}).email || email, id = people[who];
-        return route.fulfill({ headers: cors, json: { access_token: token(id), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: { id, email: who, aud: 'authenticated', role: 'authenticated' } } });
+        return route.fulfill({ headers: cors, json: signedIn((request.postDataJSON() || {}).email || email) });
       }
+      if (url.pathname === '/auth/v1/signup') {
+        const body = request.postDataJSON();
+        people[body.email] = crypto.randomUUID(); meta[body.email] = body.data; sql(`insert into auth.users values ('${people[body.email]}','${body.email}')`);
+        // This address must confirm by email first; the others are signed in at once.
+        return route.fulfill({ headers: cors, json: body.email.startsWith('confirm') ? account(body.email) : signedIn(body.email) });
+      }
+      if (url.pathname === '/auth/v1/user') { Object.assign(meta[email] || {}, (request.postDataJSON() || {}).data); return route.fulfill({ headers: cors, json: account(email) }); }
       if (url.pathname.startsWith('/auth/v1/')) return route.fulfill({ status: 200, headers: cors, json: {} });
       const headers = { ...request.headers() }; delete headers.host; delete headers.origin;
+      // Supabase's gateway treats the public key as a signed-out visitor.
+      if (/^Bearer sb_/.test(headers.authorization)) delete headers.authorization;
       const reply = await fetch(API + url.pathname.replace('/rest/v1', '') + url.search, { method: request.method(), headers, body: request.postData() || undefined });
-      await route.fulfill({ status: reply.status, headers: { ...cors, 'content-type': reply.headers.get('content-type') || 'application/json' }, body: Buffer.from(await reply.arrayBuffer()) });
+      await route.fulfill({ status: reply.status, headers: { ...cors, 'content-type': reply.headers.get('content-type') || 'application/json', 'content-range': reply.headers.get('content-range') || '' }, body: Buffer.from(await reply.arrayBuffer()) });
     });
     // Start as an existing device: demo records plus one real entry.
     if (seed) await page.addInitScript(([key, value]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem(key, value); } },
       ['krakon_app_data_v1_' + biz, JSON.stringify(seed)]);
+    return page;
+  }
+  async function open(email, seed) {
+    const page = await device(email, { seed });
     await page.goto(site);
     await page.fill('#kaEmail', email); await page.fill('#kaPassword', 'x'); await page.click('#kaSubmit');
     await page.click('.ka-business');
@@ -142,7 +156,93 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
   assert.equal(sql(`select count(*) from krakon_crew_members where business_id='${biz}' and deleted_at is null`), '2');
   console.log('ok - people can share a device without mixing up records');
 
-  assert.equal(phone1.dialogs.length + phone2.dialogs.length, 1, 'only the upload question');
+  // --- Inviting and joining, using the app's own screens ---
+  await phone1.evaluate(() => { data.events[0].userIds = ['user-lee']; save(); }); await settle(phone1);
+  await phone1.evaluate(() => KrakonTeam.open()); await phone1.waitForSelector('#ktWho');
+  await phone1.click('[data-create]'); await phone1.waitForSelector('#ktLink svg');
+  const teamLink = await phone1.getAttribute('#ktLink', 'data-url');
+  assert.match(teamLink, /#join=[0-9a-f]{64}$/);
+  await phone1.locator('#ktLink').scrollIntoViewIfNeeded(); await shot(phone1, '6-invite');
+  await phone1.selectOption('#ktWho', 'user-lee'); await phone1.click('[data-create]');
+  await phone1.waitForFunction(old => document.getElementById('ktLink').dataset.url !== old, teamLink);
+  const leeLink = await phone1.getAttribute('#ktLink', 'data-url');
+  await phone1.evaluate(() => closeModal());
+
+  async function join(link, email, name) {
+    const page = await device(email); await page.goto(link);
+    await page.waitForFunction(() => /^Join /.test(document.getElementById('kaTitle')?.textContent));
+    assert.ok(!page.url().includes('join='), 'the secret leaves the address bar');
+    if (name) await page.fill('#kaName', name);
+    await page.fill('#kaEmail', email); await page.fill('#kaPassword', 'password1');
+    return page;
+  }
+  const lee = await join(leeLink, 'lee@example.com');
+  assert.equal(await lee.inputValue('#kaName'), 'Lee'); await shot(lee, '7-join');
+  await lee.click('#kaSubmit'); await opened(lee);
+  assert.deepEqual(await lee.evaluate(() => [currentUserName(), data.users.length, data.events.length, can('jobs.create')]), ['Lee', 1, 1, false]);
+  console.log('ok - a personal link signs a crew member up and straight in, as themselves');
+
+  const nia = await join(teamLink, 'nia@example.com', 'Nia New'); await nia.click('#kaSubmit');
+  await nia.waitForFunction(() => document.getElementById('kaTitle').textContent === 'Waiting for approval'); await shot(nia, '8-waiting');
+  await phone1.evaluate(() => KrakonTeam.checkWaiting()); await phone1.waitForSelector('#krakonWaiting');
+  assert.ok((await phone1.innerText('#krakonWaiting')).includes('1 person is waiting to join'));
+  await phone1.click('#krakonWaiting [data-review]'); await phone1.waitForSelector('[data-approve]'); await shot(phone1, '9-approve');
+  await phone1.click('[data-approve]'); await phone1.waitForFunction(() => data.users.some(u => u.name === 'Nia New'));
+  await opened(nia); // lets itself in
+  assert.equal(await nia.evaluate(() => currentUserName()), 'Nia New');
+  await phone1.evaluate(() => closeModal());
+  console.log('ok - the team QR code asks for approval, then lets them in by itself');
+
+  const conf = await join(teamLink, 'confirm@example.com', 'Con Firm'); await conf.click('#kaSubmit');
+  await conf.waitForFunction(() => document.getElementById('kaTitle').textContent === 'Check your email');
+  const later = await device('confirm@example.com'); await later.goto(site); // a different phone, without the link
+  await later.fill('#kaEmail', 'confirm@example.com'); await later.fill('#kaPassword', 'x'); await later.click('#kaSubmit');
+  await later.waitForFunction(() => document.getElementById('kaTitle').textContent === 'Waiting for approval');
+  console.log('ok - an invitation survives confirming the email on another device');
+
+  const used = await device('x@example.com'); await used.goto(leeLink);
+  await used.waitForFunction(() => /expired or was already used/.test(document.getElementById('kaMessage')?.textContent));
+  console.log('ok - a used personal link is refused with a clear message');
+
+  // --- Shifts ---
+  await phone1.evaluate(() => { data.staffRequests.push({ id: 'crewreq_1', title: 'Build crew', startDate: '2027-05-04', endDate: '2027-05-05', requestType: 'quota', quota: 1, status: 'Open', applications: [], workflow: 'direct-accept' }); save(); });
+  await settle(phone1); await settle(lee);
+  await lee.evaluate(() => { data.users[0].staffType = 'Regular Crew'; }); // available on weekdays
+  await lee.evaluate(() => acceptCrewRequestV745('crewreq_1'));
+  assert.deepEqual(lee.dialogs, ['Shift accepted. It is now confirmed in your Crew Calendar.']);
+  assert.equal(await lee.evaluate(() => data.staffCalendar.filter(isAcceptedCrewBookingV751).length), 2);
+  await settle(phone1);
+  assert.deepEqual(await phone1.evaluate(() => [data.staffRequests[0].status, data.staffRequests[0].applications[0].name]), ['Full', 'Lee']);
+  await lee.evaluate(() => withdrawCrewRequestV745('crewreq_1')); await settle(phone1);
+  assert.equal(await phone1.evaluate(() => data.staffRequests[0].status), 'Open');
+  console.log('ok - crew can accept and withdraw from shifts, and the manager sees it');
+
+  // --- The other records, and removing access ---
+  await phone1.evaluate(() => { data.portalooJobs.push({ id: 'pj', name: 'Seafront loos', status: 'Booked', startDate: '2027-03-01', userIds: [], vehicleIds: [] }); ensureV51().hireVehicles.push({ id: 'vh', vanId: 'van-real', customer: 'Kim', start: '2027-03-01', end: '2027-03-02' }); save(); });
+  await settle(phone1); await settle(phone2); await settle(lee);
+  assert.deepEqual(await phone2.evaluate(() => [data.portalooJobs[0].name, data.v51.hireVehicles[0].customer]), ['Seafront loos', 'Kim']);
+  assert.deepEqual(await lee.evaluate(() => [data.portalooJobs.length, ensureV51().hireVehicles.length]), [1, 0]);
+  await phone1.evaluate(() => KrakonTeam.open()); await phone1.waitForSelector('[data-access]'); await phone1.locator('[data-access]').first().scrollIntoViewIfNeeded(); await shot(phone1, '10-people');
+  await phone1.locator('.card', { hasText: 'Nia New' }).locator('[data-access]').click();
+  await phone1.waitForFunction(() => /Access removed/.test(document.getElementById('krakonTeam').textContent)); await phone1.evaluate(() => closeModal());
+  await nia.reload(); await nia.waitForFunction(() => document.getElementById('kaTitle')?.textContent === 'No workspace access yet');
+  assert.equal(await phone1.evaluate(() => can('members.manage')), true);
+  console.log('ok - Portaloo and van hire records are shared; removing access locks someone out');
+
+  // --- Opening with no signal after the app was fully closed, with the real service worker ---
+  const field = await device('owner@example.com', { serviceWorkers: 'allow' });
+  await field.goto(site); await field.fill('#kaEmail', 'owner@example.com'); await field.fill('#kaPassword', 'x'); await field.click('#kaSubmit'); await field.click('.ka-business'); await opened(field);
+  await field.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 50 && !(await caches.match('./js/legacy/42-krakon-auth-gate.js')); i++) await new Promise(r => setTimeout(r, 100)); });
+  const context = field.context(); await field.close(); await context.setOffline(true);
+  const reopened = await context.newPage(); reopened.on('pageerror', e => errors.push('offline: ' + e.message)); reopened.on('dialog', d => d.accept());
+  await reopened.goto(site); await opened(reopened);
+  assert.deepEqual(await reopened.evaluate(() => [data.events[0].name, can('settings.manage'), typeof renderKrakonPricing]), ['Harbour Festival 2027', true, 'function']);
+  await reopened.evaluate(() => { data.events[0].notes = 'Written offline'; save(); });
+  await reopened.waitForFunction(() => /waiting to save/.test(document.getElementById('krakonSyncStatus')?.textContent)); await shot(reopened, '11-offline');
+  assert.equal(await reopened.evaluate(() => !!document.getElementById('backstage-startup-diagnostic')), false);
+  console.log('ok - the app opens with no signal and keeps changes');
+
+  assert.equal([...phone1.dialogs, ...phone2.dialogs].filter(d => !/Remove this person/.test(d)).length, 1, 'only the upload question');
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
   console.log('Browser tests passed');

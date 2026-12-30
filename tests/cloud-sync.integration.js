@@ -42,7 +42,7 @@ const event = (d, id) => d.data.events.find(e => e.id === id);
   const created = await setup.rpc('krakon_create_business', { p_name: 'Sync Test', p_registration_country: 'GG', p_default_currency: 'GBP' });
   assert.ifError(created.error); business = created.data;
   const managerPerms = ['jobs.view', 'jobs.edit', 'crew.view', 'crew.hours.approve'], workerPerms = ['jobs.view', 'crew.hours.view_own', 'crew.availability.manage_own'];
-  for (const [user, key, perms] of [[MANAGER, 'manager', managerPerms], [WORKER, 'worker', workerPerms]]) {
+  for (const [user, key, perms] of [[MANAGER, 'test_manager', managerPerms], [WORKER, 'test_worker', workerPerms]]) {
     const role = await setup.from('krakon_business_roles').insert({ business_id: business, role_key: key, name: key }).select().single();
     assert.ifError(role.error);
     assert.ifError((await setup.from('krakon_role_permissions').insert(perms.map(p => ({ business_id: business, role_id: role.data.id, permission_key: p, granted: true })))).error);
@@ -67,11 +67,12 @@ const event = (d, id) => d.data.events.find(e => e.id === id);
   console.log('ok - syncing without changes writes nothing');
 
   // Second device: has leftovers of its own, which must not be uploaded.
-  const b = device(OWNER, all, { data: { events: [{ id: 'old', name: 'Leftover' }], portalooJobs: [{ id: 'keep' }] } });
+  const b = device(OWNER, all, { data: { events: [{ id: 'old', name: 'Leftover' }], portalooJobs: [{ id: 'keep' }], history: [{ action: 'x' }] } });
   await b.start();
   assert.equal(b.asked, 0); assert.equal(b.backup.events[0].id, 'old');
   assert.deepEqual(b.data.events.map(e => e.id), ['e1', 'e2']); assert.equal(b.data.items.length, 1100);
-  assert.deepEqual(b.data.portalooJobs, [{ id: 'keep' }]);
+  assert.deepEqual(b.data.portalooJobs, [{ id: 'p1' }]); assert.equal(b.backup.portalooJobs[0].id, 'keep');
+  assert.deepEqual(b.data.history, [{ action: 'x' }]);
   assert.equal(b.data.users[0].wageSettings.standardRate, 15);
   console.log('ok - second device receives everything and keeps a backup of leftovers');
 
@@ -152,6 +153,25 @@ const event = (d, id) => d.data.events.find(e => e.id === id);
   assert.equal(sql(`select count(*) from krakon_jobs where id='good' and business_id='${business}'`), '1');
   assert.ok(event(a, 'bad'), 'the record is still on the device');
   console.log('ok - a record that cannot be saved is reported, kept, and does not block others');
+
+  // A device that last saved before Portaloo jobs, hires and pricing were synced.
+  const old = device(OWNER, all, { data: a.data && structuredClone(b.data), stored: structuredClone(b.stored) });
+  for (const t of Object.keys(old.stored.local)) if (/portaloo|hires|rates|settings|claims|notes|marquee|maintenance|defects/.test(t)) { delete old.stored.local[t]; delete old.stored.base[t]; delete old.stored.cursor[t]; }
+  old.data.portalooJobs = [{ id: 'only-here', name: 'Seafront' }];
+  old.data.v51 = { hireVehicles: [{ id: 'hire-1', vanId: 'v', customer: 'Kim' }], vehicleFiles: [{ id: 'photo' }] };
+  old.data.krakonPricing = { currency: 'GBP', vat: { enabled: true }, rates: [{ id: 'r1', name: 'PA', dayRate: 50 }] };
+  await old.start({ linked: true });
+  assert.deepEqual(old.data.portalooJobs.map(j => j.id).sort(), ['only-here', 'p1']);
+  assert.deepEqual(old.data.v51.vehicleFiles, [{ id: 'photo' }]);
+  assert.equal(sql(`select (select count(*) from krakon_portaloo_jobs where id='only-here') || (select customer_name from krakon_vehicle_hires where id='hire-1' and business_id='${business}') || (select day_rate from krakon_rates where id='r1' and business_id='${business}') || (select details->'vat'->>'enabled' from krakon_app_settings where id='pricing' and business_id='${business}')`), '1Kim50true');
+  console.log('ok - updating the app keeps and uploads records it used to hold only on the device');
+
+  // Another device's default settings do not overwrite the business's.
+  const fresh = device(OWNER, all, { data: { krakonPricing: { currency: 'GBP', vat: { enabled: false }, rates: [] } } }); await fresh.start({ linked: true });
+  assert.equal(fresh.data.krakonPricing.vat.enabled, true); assert.equal(fresh.data.krakonPricing.rates[0].dayRate, 50);
+  fresh.data.krakonPricing.vat.registrationNumber = '123'; await fresh.sync.sync(true); await old.sync.sync(true);
+  assert.equal(old.data.krakonPricing.vat.registrationNumber, '123');
+  console.log('ok - pricing settings are shared, and new devices take the saved ones');
 
   // Access removed: records disappear from the device on next load.
   sql(`update krakon_business_memberships set status='suspended' where user_id='${WORKER}'`);

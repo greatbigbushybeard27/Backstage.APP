@@ -61,7 +61,7 @@ v56NewClaim:'finance.claims.submit',v56SubmitClaim:'finance.claims.submit',v56Se
 openMyDocuments:'documents.view',addMyDocument:'documents.view',deleteMyDocument:'documents.view',viewV51File:'documents.view',
 openHireVehicles:'vehicles.view',toggleClosedHireBookings:'vehicles.view',openHireFile:'vehicles.view',
 newHireVehicle:'vehicles.edit',editHireVehicle:'vehicles.edit',saveHireVehicle:'vehicles.edit',markHireVehicleOnHire:'vehicles.edit',openHireAgreementActions:'vehicles.edit',openHireLicenceCamera:'vehicles.edit',takeHireLicencePhoto:'vehicles.edit',
-deleteHireVehicle:'vehicles.delete',checkAndReturnHireVehicle:'vehicles.check',
+deleteHireVehicle:'vehicles.delete',checkAndReturnHireVehicle:'vehicles.edit',
 openWageSetupV51:'crew.pay.manage',saveWageSetupV51:'crew.pay.manage',
 newPortalooEquipment:'equipment.create',addPortalooEquipment:'equipment.create',editPortalooEquipment:'equipment.edit',savePortalooEquipment:'equipment.edit',deletePortalooEquipment:'equipment.delete',
 newFurnitureProp:'equipment.create',addFurnitureProp:'equipment.create',editFurnitureProp:'equipment.edit',saveFurnitureProp:'equipment.edit',deleteFurnitureProp:'equipment.delete',

@@ -19,6 +19,16 @@ const data = {
   vans: [{ id: 'van-1', name: 'Sprinter', registration: 'AB12', frontTyrePressurePsi: 50 }],
   items: [{ id: 'item-1', name: 'Speaker', totalQty: 4, jobId: null, allocations: [{ allocationId: 'alloc-1', jobId: 'event-1', qty: 2, date: '2027-03-01' }] }],
   portalooEquipment: [{ id: 'wc-1', name: 'Loo', totalQty: '3', allocations: [] }],
+  portalooJobs: [{ id: 'pj-1', name: 'Seafront', startDate: '2027-03-01', endDate: '', vehicleIds: ['van-1'], unit1: 2, customer: { name: 'Jo' } }],
+  marqueeJobs: [{ id: 'mj-1', name: 'Marquee', date: '2027-03-01', size: '6x9' }],
+  dryHireBookings: [{ id: 'dh-1', customerName: 'Kim', collectionDate: '2027-03-01', hireCharge: 40, lines: [{ itemId: 'item-1', qty: 1 }] }],
+  v51: { hireVehicles: [{ id: 'hire-1', vanId: 'van-1', customer: 'Kim', start: '2027-03-01', end: '2027-03-02', area: 'Local' }] },
+  vehicleMaintenance: [{ id: 'vm-1', vehicleId: 'van-1', type: 'Tyres', cost: 80 }],
+  vehicleDefects: [{ id: 'vd-1', vehicleId: 'van-1', priority: 'Low', status: 'Open', description: 'Scratch' }],
+  expenseClaims: [{ id: 'claim-1', ownerId: 'user-1', amount: 12.5, currency: 'GBP', status: 'Pending', receipt: { localData: 'data:x' } }],
+  staffCalendarNotes: [{ id: 'scn_1', userId: 'user-1', date: '2027-03-01', text: 'Dentist' }],
+  krakonPricing: { currency: 'GBP', vat: { enabled: false, reducedRate: 5 }, categories: ['Labour'], rates: [{ id: 'rate-1', name: 'PA', dayRate: 50, active: true }] },
+  portalooTypes: ['Standard'], equipmentCategories: [{ id: 'eqcat-1', name: 'Audio' }],
   furnitureProps: [], powerEquipment: [], paChillersEquipment: [], marqueeEquipment: [], handlingEquipment: [],
 };
 const original = JSON.stringify(data);
@@ -53,10 +63,10 @@ const reloaded = fromTables(first); reloaded.items[0].allocations.shift();
 assert.deepEqual(ids(toTables(reloaded, BIZ).tables), [ids(first)[1]]);
 
 // Records that cannot be stored are reported, never dropped silently.
-const bad = toTables({ users: [{ name: 'No id' }], hours: [{ id: 'h' }], events: [{ id: 'x' }, { id: 'x' }], items: [{ id: 'same' }], furnitureProps: [{ id: 'same' }], portalooJobs: [{ id: 'p' }] }, BIZ);
+const bad = toTables({ users: [{ name: 'No id' }], hours: [{ id: 'h' }], events: [{ id: 'x' }, { id: 'x' }], items: [{ id: 'same' }], furnitureProps: [{ id: 'same' }], history: [{ action: 'x' }], v51: { documents: [{ id: 'd' }] } }, BIZ);
 assert.deepEqual(bad.problems.map(p => p.collection + ': ' + p.reason).sort(),
   ['events: duplicate id', 'furnitureProps: duplicate id', 'hours: no crew member', 'users: missing or invalid id']);
-assert.deepEqual(bad.notMigrated, ['portalooJobs']);
+assert.deepEqual(bad.notMigrated, ['history', 'v51']);
 
 // Deleted rows stay deleted.
 assert.equal(fromTables({ krakon_jobs: [{ id: 'gone', details: {}, deleted_at: '2027-01-01' }] }).events.length, 0);

@@ -2,13 +2,16 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'krakon-pwa-cloud-v1';
+const CACHE_NAME = 'krakon-pwa-cloud-v2';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
   "./core/cloud-records.js",
   "./core/cloud-sync.js",
   "./core/cloud-app.js",
+  "./core/cloud-team.js",
+  "./assets/vendor/supabase.js",
+  "./assets/vendor/qrcode-generator.js",
   "./builder/module-loader.js",
   "./js/legacy/00-date-format.js",
   "./js/legacy/01-diagnostics.js",
@@ -42,7 +45,9 @@ const CORE = [
   "./js/legacy/33-hire-and-vehicle-management.js",
   "./js/legacy/34-customer-picker.js",
   "./js/legacy/35-customer-picker-fix.js",
+  "./js/legacy/40-theme-settings.js",
   "./js/legacy/41-role-permissions.js",
+  "./js/legacy/42-krakon-pricing.js",
   "./js/legacy/42-krakon-auth-gate.js",
   "./enhanced-pay-rates.js",
   "./equipment-profiles.js",
@@ -98,8 +103,10 @@ function addBackstageScripts(html) {
       panel.textContent='Backstage could not finish starting.\\n\\n'+message+(source?'\\n\\n'+source+(line?':'+line:''):'')+'\\n\\nPlease send this message to support. Your saved data has not been cleared.';
       (document.body||document.documentElement).appendChild(panel);
     }
-    window.addEventListener('error',function(e){show(e.message||'A script or resource failed to load',e.filename,e.lineno);});
-    window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(r&&r.message?r.message:String(r||'Unhandled promise rejection'));});
+    // Only while starting: a dropped connection later must not cover the app.
+    var starting=true;window.addEventListener('load',function(){setTimeout(function(){starting=false},3000)});
+    window.addEventListener('error',function(e){if(starting)show(e.message||'A script or resource failed to load',e.filename,e.lineno);});
+    window.addEventListener('unhandledrejection',function(e){if(!starting||navigator.onLine===false)return;var r=e.reason;show(r&&r.message?r.message:String(r||'Unhandled promise rejection'));});
   })();
   </script>`;
   const instrumented = html.replace(/<head([^>]*)>/i, (match) => match + diagnostic);
@@ -134,7 +141,9 @@ self.addEventListener('fetch', event => {
       }
       return fresh;
     } catch (error) {
-      const cached = await caches.match(request);
+      // Scripts are precached without their ?v= suffix, and the app opens at "./".
+      const cached = await caches.match(request) || await caches.match(request, { ignoreSearch: true })
+        || (request.mode === 'navigate' && url.pathname === new URL('./', self.registration.scope).pathname ? await caches.match('./index.html') : undefined);
       if (cached) {
         if (!isDocument) return cached;
         const type = cached.headers.get('content-type') || '';

@@ -1,5 +1,5 @@
 /* Converts between the app's single `data` object and the KRAKON Core tables
- * (supabase/migrations/20261230141441_core_operational_records.sql).
+ * (supabase/migrations/20261230141441 and 20261230180000).
  *
  * Pure functions: no network or storage. core/cloud-sync.js does the syncing.
  *
@@ -45,18 +45,67 @@
     krakon_equipment: { name: ['name', 'text'], asset: ['asset', 'text'], category: ['category', 'text'], serial: ['serial', 'text'], qrCode: ['qr_code', 'text'], location: ['location', 'text'], status: ['status', 'text'], totalQty: ['total_qty', 'amount'] },
     krakon_equipment_allocations: { jobId: ['job_id', 'text'], sourceType: ['source_type', 'text'], qty: ['qty', 'amount'], date: ['start_date', 'date'], endDate: ['end_date', 'date'], status: ['status', 'text'] },
     krakon_vehicles: { name: ['name', 'text'], registration: ['registration', 'text'] },
+    krakon_portaloo_jobs: { name: ['name', 'text'], displayRef: ['display_ref', 'text'], status: ['status', 'text'], startDate: ['start_date', 'date'], endDate: ['end_date', 'date'], nextServiceDate: ['next_service_date', 'date'], what3words: ['what3words', 'text'], userIds: ['crew_ids', 'list'], vehicleIds: ['vehicle_ids', 'list'] },
+    krakon_marquee_jobs: { name: ['name', 'text'], status: ['status', 'text'], progress: ['progress', 'text'], date: ['start_date', 'date'], endDate: ['end_date', 'date'], what3words: ['what3words', 'text'], userIds: ['crew_ids', 'list'], vanIds: ['vehicle_ids', 'list'] },
+    krakon_dry_hires: { customerName: ['customer_name', 'text'], status: ['status', 'text'], collectionDate: ['collection_date', 'date'], returnDate: ['return_date', 'date'], hireCharge: ['hire_charge', 'amount'], deposit: ['deposit', 'amount'] },
+    krakon_vehicle_hires: { vanId: ['vehicle_id', 'text'], customer: ['customer_name', 'text'], customerId: ['customer_id', 'text'], status: ['status', 'text'], start: ['start_date', 'date'], end: ['end_date', 'date'] },
+    krakon_vehicle_maintenance: { vehicleId: ['vehicle_id', 'text'], type: ['work_type', 'text'], status: ['status', 'text'], date: ['work_date', 'date'], cost: ['cost', 'amount'] },
+    krakon_vehicle_defects: { vehicleId: ['vehicle_id', 'text'], priority: ['priority', 'text'], status: ['status', 'text'] },
+    krakon_expense_claims: { ownerId: ['crew_id', 'text'], status: ['status', 'text'], purchaseDate: ['purchase_date', 'date'], amount: ['amount', 'amount'], currency: ['currency', 'text'], jobId: ['job_id', 'text'] },
+    krakon_rota_notes: { userId: ['crew_id', 'text'], date: ['note_date', 'date'], text: ['note', 'text'] },
+    krakon_rates: { name: ['name', 'text'], category: ['category', 'text'], unit: ['unit', 'text'], vatCode: ['vat_code', 'text'], dayRate: ['day_rate', 'amount'], weekRate: ['week_rate', 'amount'], weekendRate: ['weekend_rate', 'amount'] },
+    krakon_app_settings: {},
   };
   const SIMPLE = {
     customers: 'krakon_customers', events: 'krakon_jobs', jobs: 'krakon_job_av_sheets',
     staffCalendar: 'krakon_shifts', staffRequests: 'krakon_shift_requests',
     tasks: 'krakon_tasks', vans: 'krakon_vehicles',
+    portalooJobs: 'krakon_portaloo_jobs', marqueeJobs: 'krakon_marquee_jobs', dryHireBookings: 'krakon_dry_hires',
+    'v51.hireVehicles': 'krakon_vehicle_hires', vehicleMaintenance: 'krakon_vehicle_maintenance', vehicleDefects: 'krakon_vehicle_defects',
+    expenseClaims: 'krakon_expense_claims', staffCalendarNotes: 'krakon_rota_notes', 'krakonPricing.rates': 'krakon_rates',
   };
   const EQUIPMENT = {
     items: 'general', portalooEquipment: 'portaloo', furnitureProps: 'furniture', powerEquipment: 'power',
     paChillersEquipment: 'pa_chillers', marqueeEquipment: 'marquee', handlingEquipment: 'handling',
   };
   const HANDLED = new Set([...Object.keys(SIMPLE), ...Object.keys(EQUIPMENT), 'users', 'hours']);
-  const NEEDS_CREW = new Set(['krakon_timesheets', 'krakon_shifts']);
+  // Some lists sit one level down, such as data.v51.hireVehicles.
+  function getList(data, name) {
+    const [first, second] = name.split('.');
+    return second ? (isObject(data[first]) ? data[first][second] : undefined) : data[first];
+  }
+  function setList(data, name, value) {
+    const [first, second] = name.split('.');
+    if (!second) data[first] = value;
+    else { if (!isObject(data[first])) data[first] = {}; data[first][second] = value; }
+    return value;
+  }
+  // Single values, stored as one row each: row id -> where its fields live.
+  const SETTINGS = {
+    pricing: { keys: ['currency', 'vat', 'categories'], from: data => (isObject(data.krakonPricing) ? data.krakonPricing : {}), into: data => (isObject(data.krakonPricing) ? data.krakonPricing : (data.krakonPricing = {})) },
+    lists: { keys: ['portalooTypes', 'equipmentCategories'], from: data => data, into: data => data },
+  };
+  const isEmpty = v => v == null || (Array.isArray(v) && !v.length);
+  function readSettings(data) {
+    return Object.entries(SETTINGS).map(([id, s]) => {
+      const source = s.from(data), details = {};
+      s.keys.forEach(k => { if (!isEmpty(source[k])) details[k] = source[k]; });
+      return { id, details };
+    }).filter(row => Object.keys(row.details).length);
+  }
+  function writeSettings(data, rows) {
+    for (const [id, s] of Object.entries(SETTINGS)) {
+      const row = rows.find(r => r.id === id && !r.deleted_at), source = s.from(data);
+      if (!row && s.keys.every(k => isEmpty(source[k]))) continue;
+      const target = s.into(data);
+      s.keys.forEach(k => {
+        if (row && row.details[k] !== undefined) target[k] = row.details[k];
+        else if (Array.isArray(target[k])) target[k] = [];
+        else delete target[k];
+      });
+    }
+  }
+  const NEEDS_CREW = new Set(['krakon_timesheets', 'krakon_shifts', 'krakon_expense_claims', 'krakon_rota_notes']);
   // Parents before children, because pay and private rows need their parent row.
   const TABLE_ORDER = Object.keys(FIELDS).flatMap(t => t === 'krakon_timesheets' ? [t, 'krakon_timesheet_pay'] : [t]);
 
@@ -113,12 +162,16 @@
       return true;
     }
     const list = name => {
-      if (data[name] == null || Array.isArray(data[name])) return data[name] || [];
+      const value = getList(data, name);
+      if (value == null || Array.isArray(value)) return value || [];
       problems.push({ collection: name, reason: 'not a list' });
       return [];
     };
 
-    for (const [collection, table] of Object.entries(SIMPLE)) list(collection).forEach(r => add(table, collection, r, []));
+    for (const [collection, table] of Object.entries(SIMPLE)) {
+      list(collection).forEach(r => add(table, collection, r, [], table === 'krakon_expense_claims' && isObject(r) && !r.status ? { status: 'Pending' } : undefined));
+    }
+    readSettings(data).forEach(row => tables.krakon_app_settings.push(Object.assign({ business_id: businessId }, row)));
 
     for (const u of list('users')) {
       const ok = add('krakon_crew_members', 'users', u, ['wageSettings', 'personnel']);
@@ -158,7 +211,9 @@
       }
     }
 
-    const notMigrated = Object.keys(data).filter(k => !HANDLED.has(k) && data[k] != null &&
+    const files = isObject(data.v51) ? [...(data.v51.documents || []), ...(data.v51.vehicleFiles || [])] : [];
+    const partly = { v51: files.length > 0, krakonPricing: false, portalooTypes: false, equipmentCategories: false };
+    const notMigrated = Object.keys(data).filter(k => k in partly ? partly[k] : !HANDLED.has(k) && data[k] != null &&
       (typeof data[k] !== 'object' || Object.keys(data[k]).length > 0));
     return { tables, problems, notMigrated };
   }
@@ -170,7 +225,7 @@
     const index = (t, key) => new Map(live(t).map(r => [r[key], r]));
     const record = (t, row) => Object.assign({ id: row.id }, unpack(t, row));
     const data = {};
-    for (const [collection, table] of Object.entries(SIMPLE)) data[collection] = live(table).map(r => record(table, r));
+    for (const [collection, table] of Object.entries(SIMPLE)) setList(data, collection, live(table).map(r => record(table, r)));
 
     const pay = index('krakon_crew_pay', 'crew_id'), personal = index('krakon_crew_private', 'crew_id');
     data.users = live('krakon_crew_members').map(r => {
@@ -201,8 +256,9 @@
       data[collection] = live('krakon_equipment').filter(r => r.kind === kind)
         .map(r => Object.assign(record('krakon_equipment', r), { allocations: allocations.get(r.id) || [] }));
     }
+    writeSettings(data, live('krakon_app_settings'));
     return data;
   }
 
-  return { toTables, fromTables, TABLE_ORDER, COLUMNS, COLLECTIONS, keyColumn };
+  return { getList, setList, writeSettings, toTables, fromTables, TABLE_ORDER, COLUMNS, COLLECTIONS, keyColumn };
 });

@@ -42,7 +42,7 @@
     'crew.pay.view': ['crew.pay.view', 'crew.pay.manage'], 'crew.pay.manage': ['crew.pay.manage'],
     'customers.view': ['customers.view', 'customers.manage'], 'customers.manage': ['customers.manage'],
     'portaloo.view': ['jobs.view', 'jobs.manage'], 'portaloo.service': ['jobs.edit', 'jobs.manage'], 'portaloo.manage': ['jobs.manage'],
-    'documents.view': ['jobs.view', 'jobs.manage'], 'reports.view': ['finance.view_margin'],
+    'documents.view': ['jobs.view', 'jobs.manage'], 'reports.view': ['finance.view_margin'], 'members.manage': ['members.manage'],
     'finance.view': ['finance.view_margin'], 'finance.manage': ['payments.manage'],
   }, own);
   const EVERYONE = new Set(['dashboard.view', 'weather.view', 'notifications.view', 'finance.claims.viewOwn', 'finance.claims.submit']);
@@ -65,6 +65,7 @@
     };
     function renderAccount(host) {
       host.innerHTML = '<div class="card" style="margin-top:16px"><h3>Your account</h3><p data-who></p><p data-sync class="small muted"></p>' +
+        '<button type="button" data-act="team">Invite &amp; share</button> ' +
         '<button type="button" class="secondary" data-act="sync">Save and refresh now</button> ' +
         '<button type="button" class="secondary" data-act="switch">Switch business</button> ' +
         '<button type="button" class="secondary" data-act="out">Sign out</button>' +
@@ -73,8 +74,9 @@
       host.querySelector('[data-sync]').textContent = describe();
       host.onclick = e => {
         const act = e.target.dataset && e.target.dataset.act;
+        if (act === 'team') window.KrakonTeam.open();
         if (act === 'sync') sync.sync(true);
-        if (act === 'switch') leave(() => sessionStorage.removeItem('krakon_active_business_id'));
+        if (act === 'switch') leave(() => { sessionStorage.removeItem('krakon_active_business_id'); localStorage.removeItem('krakon_last_workspace'); });
         if (act === 'out') leave(() => client.auth.signOut({ scope: 'local' }));
       };
     }
@@ -148,6 +150,9 @@
   const hasDemoRecords = () => demoLists().length > 0;
   const removeDemoRecords = () => demoLists().forEach(k => { data[k] = data[k].filter(r => !isDemo(r)); });
 
+  // Raise this when more kinds of record move to KRAKON. A device linked under
+  // an older number backs up its copy before starting from the server's.
+  const LINK_VERSION = 2;
   let timer;
   const saveSoon = () => { clearTimeout(timer); timer = setTimeout(() => sync.sync(false), SAVE_DELAY_MS); return true; };
   const quietly = promise => promise.catch(e => console.warn('KRAKON device storage', e));
@@ -158,6 +163,7 @@
     const key = businessId + ':' + session.user.id;
     let info;
     try {
+      if (navigator.onLine === false) throw new Error('No network connection.');
       info = await loadIdentity(session, businessId);
       if (!info) return false;
       await idbSet('identity:' + key, info);
@@ -171,16 +177,16 @@
       client, businessId, crewId: info.crewId, records: window.KrakonCloudRecords,
       permissions: new Set(info.permissions), getData: () => data,
       store: { get: () => idbGet('sync:' + key), set: value => idbSet('sync:' + key, value) },
-      onChange: refreshScreen, onStatus: showStatus,
+      onChange: refreshScreen, onStatus: showStatus, isOnline: () => navigator.onLine !== false,
     });
-    const linked = await idbGet('linked:' + businessId);
+    const linked = await idbGet('linked:' + businessId) === LINK_VERSION;
     const backup = copy => idbSet('backup:' + key + ':' + new Date().toISOString(), copy);
     if (!linked && hasDemoRecords()) { await backup(JSON.parse(JSON.stringify(data))); removeDemoRecords(); }
     await sync.start({
       linked, backup,
       confirmUpload: async count => confirm('This workspace is empty, but this device has ' + count + ' record(s) for it.\n\nOK: upload them to KRAKON.\nCancel: start empty (a backup copy stays on this device).'),
     });
-    await idbSet('linked:' + businessId, true);
+    await idbSet('linked:' + businessId, LINK_VERSION);
 
     // Every save in the app ends up here.
     window.scheduleCloudPush = saveSoon;
@@ -189,6 +195,8 @@
     if (typeof window.persist !== 'function') window.persist = () => window.save();
     window.cloudIsReady = () => true;
     window.cloudStatusText = describe;
+
+    window.KrakonTeam.start({ client, businessId, userId: info.userId, crewId: info.crewId });
 
     // Also catches changes made without calling save().
     setInterval(() => { if (renderDue) refreshScreen(); if (!document.hidden && !busy()) sync.sync(true); }, POLL_MS);

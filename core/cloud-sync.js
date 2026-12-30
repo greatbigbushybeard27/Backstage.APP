@@ -33,8 +33,14 @@
     krakon_tasks: ['jobs.manage', 'jobs.edit'],
     krakon_equipment: ['equipment.manage', 'equipment.edit', 'equipment.stock'],
     krakon_equipment_allocations: ['equipment.manage', 'equipment.stock'], krakon_vehicles: ['vehicles.manage'],
+    krakon_portaloo_jobs: ['jobs.manage', 'jobs.edit'], krakon_marquee_jobs: ['jobs.manage', 'jobs.edit'],
+    krakon_dry_hires: ['equipment.manage', 'equipment.stock'], krakon_vehicle_hires: ['vehicles.manage'],
+    krakon_vehicle_maintenance: ['vehicles.manage'], krakon_vehicle_defects: ['vehicles.manage'],
+    krakon_expense_claims: ['payments.manage'], krakon_rota_notes: ['crew.schedule'], krakon_rates: ['pricing.manage_rates'],
+    'krakon_app_settings/pricing': ['pricing.manage_rates'], 'krakon_app_settings/lists': ['equipment.manage'],
   };
-  const WRITE_OWN = { krakon_timesheets: 'crew.hours.view_own', krakon_shifts: 'crew.availability.manage_own' };
+  const SETTINGS = 'krakon_app_settings';
+  const WRITE_OWN = { krakon_timesheets: 'crew.hours.view_own', krakon_shifts: 'crew.availability.manage_own', krakon_expense_claims: 'expenses.claim_own', krakon_rota_notes: 'crew.availability.manage_own' };
 
   class OfflineError extends Error {}
 
@@ -44,17 +50,18 @@
    *   businessId, crewId, permissions (Set)
    *   getData      returns the app's live data object
    *   store        { get(), set(value) } device storage for this user and business
+   *   isOnline     optional; false means do not try the network
    *   onChange     called after server changes were put into the app's data
    *   onStatus     called with { state, unsaved, issues, message } */
   function createSync(options) {
     const { client, records, businessId, crewId, permissions, getData, store } = options;
-    const onChange = options.onChange || (() => {}), onStatus = options.onStatus || (() => {});
+    const onChange = options.onChange || (() => {}), onStatus = options.onStatus || (() => {}), isOnline = options.isOnline || (() => true);
     const T = records.TABLE_ORDER;
     const empty = () => T.reduce((o, t) => { o[t] = {}; return o; }, {});
     let base = empty(), cursor = {}, refused = {}, running = null, again = false, ready = false;
 
     const contentOf = (table, row) => records.COLUMNS[table].reduce((o, c) => { o[c] = row[c] === undefined ? null : row[c]; return o; }, {});
-    const canWrite = (table, content) => WRITE[table].some(p => permissions.has(p)) ||
+    const canWrite = (table, content, key) => (WRITE[table] || WRITE[table + '/' + key]).some(p => permissions.has(p)) ||
       !!(WRITE_OWN[table] && crewId && content.crew_id === crewId && permissions.has(WRITE_OWN[table]));
 
     // --- app data <-> rows ---
@@ -68,10 +75,10 @@
       for (const t of T) tables[t] = Object.entries(rows[t]).map(([key, content]) => Object.assign({ [records.keyColumn(t)]: key }, content));
       const next = records.fromTables(clone(tables)), data = getData();
       for (const name of records.COLLECTIONS) {
-        const current = Array.isArray(data[name]) ? data[name] : (data[name] = []);
+        const existingList = records.getList(data, name), current = Array.isArray(existingList) ? existingList : records.setList(data, name, []);
         const byId = new Map();
         current.forEach(r => { if (r && typeof r === 'object' && !byId.has(r.id)) byId.set(r.id, r); });
-        const list = next[name].map(record => {
+        const incoming = records.getList(next, name), list = incoming.map(record => {
           const existing = byId.get(record.id);
           if (!existing) return record;
           // Update in place: open screens may be holding this object.
@@ -82,9 +89,10 @@
           return existing;
         });
         // Records that cannot be stored stay on this device.
-        const kept = (problems || []).filter(p => p.collection === name && p.record && !(p.id && next[name].some(r => r.id === p.id))).map(p => p.record);
+        const kept = (problems || []).filter(p => p.collection === name && p.record && !(p.id && incoming.some(r => r.id === p.id))).map(p => p.record);
         current.splice(0, current.length, ...list, ...kept);
       }
+      records.writeSettings(data, clone(tables[SETTINGS]));
     }
 
     // --- differences ---
@@ -94,11 +102,11 @@
         for (const [key, content] of Object.entries(local.rows[t])) {
           const b = base[t][key];
           if (b && same(b.content, content)) continue;
-          if (!canWrite(t, content)) continue;
+          if (!canWrite(t, content, key)) continue;
           ops.push({ table: t, key, type: b ? 'update' : 'insert', content, version: b && b.version });
         }
         for (const [key, b] of Object.entries(base[t])) {
-          if (key in local.rows[t] || unstorable.has(key) || !canWrite(t, b.content)) continue;
+          if (key in local.rows[t] || unstorable.has(key) || !canWrite(t, b.content, key)) continue;
           ops.push({ table: t, key, type: 'delete', content: b.content, version: b.version });
         }
       }
@@ -137,8 +145,9 @@
         }
         const theirs = contentOf(table, row);
         base[table][key] = { content: theirs, version: row.version };
-        if (b && !mine) { if (!canWrite(table, theirs)) { local.rows[table][key] = theirs; changed = true; } continue; }
-        const next = mine && canWrite(table, mine) ? merge(b && b.content, mine, theirs) : theirs;
+        if (b && !mine) { if (!canWrite(table, theirs, key)) { local.rows[table][key] = theirs; changed = true; } continue; }
+        // A new device's default settings must not overwrite the business's.
+        const next = mine && canWrite(table, mine, key) && !(table === SETTINGS && !b) ? merge(b && b.content, mine, theirs) : theirs;
         if (!mine || !same(mine, next)) { local.rows[table][key] = next; changed = true; }
       }
       if (changed) writeLocal(local.rows, local.problems);
@@ -148,6 +157,8 @@
     // --- network ---
     async function call(query) {
       let result;
+      // Otherwise an expired sign-in can wait half a minute before failing.
+      if (!isOnline()) throw new OfflineError('You are offline.');
       try { result = await query; } catch (e) { throw new OfflineError('No connection to KRAKON.'); }
       const { error, status } = result;
       if (error && (!status || status >= 500 || status === 429 || status === 408)) throw new OfflineError('No connection to KRAKON.');
@@ -286,7 +297,9 @@
       if (remembered) {
         base = Object.assign(empty(), remembered.base);
         cursor = remembered.cursor || {};
-        writeLocal(Object.assign(empty(), remembered.local), []);
+        // Tables added since this device last saved: keep what the device holds.
+        const known = remembered.local || {}, device = readLocal().rows;
+        writeLocal(T.reduce((o, t) => { o[t] = known[t] || device[t]; return o; }, {}), []);
         try {
           const before = base, incoming = await fetchAll(false);
           const visible = new Set(incoming.map(i => i.table + '/' + i.row[records.keyColumn(i.table)]));
@@ -302,7 +315,7 @@
         }
       } else {
         const incoming = await fetchAll(false), local = readLocal();
-        const count = T.reduce((n, t) => n + Object.keys(local.rows[t]).length, 0);
+        const count = T.filter(t => t !== SETTINGS).reduce((n, t) => n + Object.keys(local.rows[t]).length, 0);
         const upload = !linked && count > 0 && !incoming.length && await confirmUpload(count);
         if (!upload) {
           if (!linked && count > 0 && backup) await backup(clone(getData()));

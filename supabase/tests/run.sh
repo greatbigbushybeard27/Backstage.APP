@@ -28,7 +28,7 @@ for f in "$here"/../migrations/*.sql; do
   sql -1 < "$f"
 done
 export PGOPTIONS="-c client_min_messages=notice"
-sql < "$here/core_records.test.sql" 2>&1 | grep -E 'ok -|FAIL|ERROR' | sed 's/^.*NOTICE: *//'
+cat "$here/core_records.test.sql" "$here/team.test.sql" | sql 2>&1 | grep -E 'ok -|FAIL|ERROR' | sed 's/^.*NOTICE: *//'
 # Load the converter's real output as the owner, and check rates survive import.
 biz="$(sql -A -c "select id from krakon_businesses where name='Existing A'")"
 { echo "set role authenticated; set request.jwt.claim.sub='00000000-0000-0000-0000-00000000000a';"

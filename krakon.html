@@ -236,17 +236,8 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
     const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
     dashboard.innerHTML='<div class="eyebrow">Team administration</div><h2></h2><p class="muted">Manage who can access this business and what each role can do. Owner permissions are protected.</p>';
     dashboard.querySelector('h2').textContent=business.name;
-    const invite=document.createElement('form');invite.className='business';
-    invite.innerHTML='<div class="eyebrow">Invite a team member</div><div class="field"><label>Email address</label><input name="email" type="email" required placeholder="person@company.com"></div><div class="field"><label>Assign role</label><select name="role_id" required></select></div><button class="btn primary full" type="submit">Send invitation email</button><div class="message hidden" role="status"></div>';
-    const roleSelect=invite.elements.role_id;
-    roles.filter(r=>r.role_key!=='owner').forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.name;roleSelect.append(o);});
-    if(!roleSelect.options.length){const o=document.createElement('option');o.value='';o.textContent='Create a staff role first';roleSelect.append(o);}
-    invite.addEventListener('submit',async e=>{
-      e.preventDefault();const box=invite.querySelector('.message');box.className='message';box.textContent='Sending invitation…';
-      const {data,error}=await client.functions.invoke('krakon-team',{body:{action:'invite',business_id:business.id,role_id:roleSelect.value,email:invite.elements.email.value.trim()}});
-      box.textContent=error?(error.message||'Invitation failed.'):(data.existing_account?('Added '+data.email+' as a pending member. They can sign in with their existing KRAKON account to activate this workspace.'):( 'Invitation email sent to '+data.email+'. It will become active after they accept and sign in.'));
-      box.className='message '+(error?'error':'success');
-    });
+    const invite=document.createElement('div');invite.className='business';
+    invite.innerHTML='<div class="eyebrow">Invite a team member</div><p class="muted">Invite people with a link or QR code from the app: open the menu and choose <b>Invite &amp; share</b>.</p><a class="btn primary" href="../">Open the app</a>';
     dashboard.append(invite);
     const rolePanel=document.createElement('section');rolePanel.className='business';
     rolePanel.innerHTML='<div class="eyebrow">Custom roles</div><h2>Role manager</h2><form id="newRoleForm"><div class="field"><label>New role name</label><input name="name" maxlength="80" required placeholder="e.g. Event Manager"></div><button class="btn" type="submit">Create role</button></form><div id="roleList" class="side-list"></div>';
@@ -318,9 +309,11 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0 10px;letter-spac
 
   async function refreshSession(){
     const {data:{session}}=await client.auth.getSession();
+    // Someone who followed an invitation belongs in the app, not here.
+    if(session?.user?.user_metadata?.krakon_join){location.replace(location.pathname.includes('/setup')?'../':'./');return;}
     $('authPanel').classList.toggle('hidden',!!session);
     $('workspacePanel').classList.toggle('hidden',!session);
-    if(session){$('signedInEmail').textContent=session.user.email||'Account';await client.functions.invoke('krakon-team',{body:{action:'accept'}});await loadBusinesses();}
+    if(session){$('signedInEmail').textContent=session.user.email||'Account';await loadBusinesses();}
   }
   client.auth.onAuthStateChange((_event,_session)=>{refreshSession();});
   refreshSession();
