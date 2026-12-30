@@ -75,6 +75,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
   async function open(email, seed) {
     const page = await device(email, { seed });
     await page.goto(site);
+    assert.equal(await page.isVisible('#kaName'), false, 'signing in does not ask for a name');
     await page.fill('#kaEmail', email); await page.fill('#kaPassword', 'x'); await page.click('#kaSubmit');
     await page.click('.ka-business');
     await opened(page);
