@@ -15,29 +15,24 @@
 
 -- 1. Permission keys -------------------------------------------------------
 insert into public.krakon_permission_catalog (permission_key, category, description) values
-  ('jobs.view','jobs','View jobs'),
-  ('jobs.create','jobs','Create jobs'),
-  ('jobs.edit','jobs','Edit jobs'),
-  ('jobs.delete','jobs','Delete jobs'),
-  ('equipment.view','equipment','View equipment'),
-  ('equipment.create','equipment','Add equipment'),
-  ('equipment.edit','equipment','Edit equipment'),
-  ('equipment.delete','equipment','Delete equipment'),
-  ('equipment.stock','equipment','Move and allocate stock'),
-  ('vehicles.view','vehicles','View vehicles'),
-  ('vehicles.edit','vehicles','Add and edit vehicles'),
-  ('vehicles.delete','vehicles','Delete vehicles'),
+  -- jobs.view/manage and equipment.view/manage already exist. "manage" covers
+  -- create, edit and delete; the keys below allow narrower roles.
+  ('jobs.edit','operations','Edit existing jobs without creating or deleting them'),
+  ('equipment.edit','assets','Edit existing equipment without adding or deleting it'),
+  ('equipment.stock','assets','Move and allocate stock'),
+  ('vehicles.view','assets','View vehicles'),
+  ('vehicles.manage','assets','Add, edit and delete vehicles'),
   ('crew.view','crew','View crew'),
   ('crew.manage','crew','Manage crew profiles'),
   ('crew.schedule','crew','Manage crew rota'),
-  ('crew.availability.manageOwn','crew','Manage own availability'),
-  ('crew.hours.viewOwn','crew','View and enter own hours'),
-  ('crew.hours.viewAll','crew','View all crew hours'),
+  ('crew.availability.manage_own','crew','Manage own availability'),
+  ('crew.hours.view_own','crew','View and enter own hours'),
+  ('crew.hours.view_all','crew','View all crew hours'),
   ('crew.hours.approve','crew','Approve and edit crew timesheets'),
   ('crew.pay.view','crew','View pay and rates'),
   ('crew.pay.manage','crew','Manage pay and rates'),
-  ('customers.view','customers','View customers'),
-  ('customers.manage','customers','Manage customers')
+  ('customers.view','operations','View customers'),
+  ('customers.manage','operations','Manage customers')
 on conflict (permission_key) do nothing;
 
 -- New businesses get every catalog key for their owner automatically.
@@ -246,7 +241,7 @@ create index krakon_crew_members_user_idx on public.krakon_crew_members (user_id
 
 -- 3. Trigger functions -----------------------------------------------------
 -- Stamps bookkeeping columns, which the browser is never trusted to set, and
--- requires the delete permission (first trigger argument) to add or remove a
+-- requires a delete permission (either trigger argument) to add or remove a
 -- tombstone. People may delete their own rows where an update policy lets them.
 create function public.krakon_stamp_record()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -265,6 +260,7 @@ begin
     if (new.deleted_at is null) <> (old.deleted_at is null)
        and auth.uid() is not null
        and not public.krakon_has_permission(new.business_id, tg_argv[0])
+       and not public.krakon_has_permission(new.business_id, tg_argv[1])
        -- coalesce: no crew_id and no crew record must not count as a match
        and not coalesce((v_row->>'crew_id') = public.krakon_my_crew_id(new.business_id), false) then
       raise exception 'You do not have permission to delete this record' using errcode = '42501';
@@ -333,21 +329,21 @@ declare
   t record;
 begin
   for t in select * from (values
-    ('krakon_customers','customers.manage'),
-    ('krakon_jobs','jobs.delete'),
-    ('krakon_job_av_sheets','jobs.delete'),
-    ('krakon_crew_members','crew.manage'),
-    ('krakon_crew_private','crew.manage'),
-    ('krakon_crew_pay','crew.pay.manage'),
-    ('krakon_timesheets','crew.hours.approve'),
-    ('krakon_timesheet_pay','crew.pay.manage'),
-    ('krakon_shifts','crew.schedule'),
-    ('krakon_shift_requests','crew.schedule'),
-    ('krakon_tasks','jobs.edit'),
-    ('krakon_equipment','equipment.delete'),
-    ('krakon_equipment_allocations','equipment.stock'),
-    ('krakon_vehicles','vehicles.delete')
-  ) as v(name, delete_permission)
+    ('krakon_customers','customers.manage','customers.manage'),
+    ('krakon_jobs','jobs.manage','jobs.manage'),
+    ('krakon_job_av_sheets','jobs.manage','jobs.manage'),
+    ('krakon_crew_members','crew.manage','crew.manage'),
+    ('krakon_crew_private','crew.manage','crew.manage'),
+    ('krakon_crew_pay','crew.pay.manage','crew.pay.manage'),
+    ('krakon_timesheets','crew.hours.approve','crew.hours.approve'),
+    ('krakon_timesheet_pay','crew.pay.manage','crew.pay.manage'),
+    ('krakon_shifts','crew.schedule','crew.schedule'),
+    ('krakon_shift_requests','crew.schedule','crew.schedule'),
+    ('krakon_tasks','jobs.edit','jobs.manage'),
+    ('krakon_equipment','equipment.manage','equipment.manage'),
+    ('krakon_equipment_allocations','equipment.stock','equipment.manage'),
+    ('krakon_vehicles','vehicles.manage','vehicles.manage')
+  ) as v(name, delete_key, alternative_key)
   loop
     execute format('alter table public.%I
       add column version bigint not null default 1,
@@ -357,7 +353,7 @@ begin
       add column deleted_at timestamptz', t.name);
     execute format('create index on public.%I (business_id, updated_at)', t.name);
     execute format('create trigger stamp_record before insert or update on public.%I
-      for each row execute function public.krakon_stamp_record(%L)', t.name, t.delete_permission);
+      for each row execute function public.krakon_stamp_record(%L, %L)', t.name, t.delete_key, t.alternative_key);
     execute format('alter table public.%I enable row level security', t.name);
     -- Supabase grants everything on new tables by default. No DELETE grant.
     execute format('revoke all on public.%I from anon, authenticated, public', t.name);
@@ -390,23 +386,23 @@ do $$
 declare
   t record;
 begin
-  -- Simple tables: one permission each for view, create and edit.
+  -- Simple tables: any one of the listed permissions allows the action.
   for t in select * from (values
-    ('krakon_customers','customers.view','customers.manage','customers.manage'),
-    ('krakon_jobs','jobs.view','jobs.create','jobs.edit'),
-    ('krakon_job_av_sheets','jobs.view','jobs.create','jobs.edit'),
-    ('krakon_tasks','jobs.view','jobs.edit','jobs.edit'),
-    ('krakon_vehicles','vehicles.view','vehicles.edit','vehicles.edit'),
-    ('krakon_equipment_allocations','equipment.view','equipment.stock','equipment.stock')
-  ) as v(name, view_key, create_key, edit_key)
+    ('krakon_customers',array['customers.view','customers.manage'],array['customers.manage'],array['customers.manage']),
+    ('krakon_jobs',array['jobs.view','jobs.manage'],array['jobs.manage'],array['jobs.manage','jobs.edit']),
+    ('krakon_job_av_sheets',array['jobs.view','jobs.manage'],array['jobs.manage'],array['jobs.manage','jobs.edit']),
+    ('krakon_tasks',array['jobs.view','jobs.manage'],array['jobs.manage','jobs.edit'],array['jobs.manage','jobs.edit']),
+    ('krakon_vehicles',array['vehicles.view','vehicles.manage'],array['vehicles.manage'],array['vehicles.manage']),
+    ('krakon_equipment',array['equipment.view','equipment.manage'],array['equipment.manage'],array['equipment.manage','equipment.edit','equipment.stock']),
+    ('krakon_equipment_allocations',array['equipment.view','equipment.manage'],array['equipment.manage','equipment.stock'],array['equipment.manage','equipment.stock'])
+  ) as v(name, view_keys, create_keys, edit_keys)
   loop
-    execute format('create policy member_read on public.%I for select to authenticated
-      using (public.krakon_has_permission(business_id, %L))', t.name, t.view_key);
-    execute format('create policy member_create on public.%I for insert to authenticated
-      with check (public.krakon_has_permission(business_id, %L))', t.name, t.create_key);
-    execute format('create policy member_edit on public.%I for update to authenticated
-      using (public.krakon_has_permission(business_id, %L))
-      with check (public.krakon_has_permission(business_id, %L))', t.name, t.edit_key, t.edit_key);
+    execute format('create policy member_read on public.%I for select to authenticated using (%s)',
+      t.name, (select string_agg(format('public.krakon_has_permission(business_id, %L)', k), ' or ') from unnest(t.view_keys) k));
+    execute format('create policy member_create on public.%I for insert to authenticated with check (%s)',
+      t.name, (select string_agg(format('public.krakon_has_permission(business_id, %L)', k), ' or ') from unnest(t.create_keys) k));
+    execute format('create policy member_edit on public.%1$I for update to authenticated using (%2$s) with check (%2$s)',
+      t.name, (select string_agg(format('public.krakon_has_permission(business_id, %L)', k), ' or ') from unnest(t.edit_keys) k));
   end loop;
 end;
 $$;
@@ -417,16 +413,6 @@ create trigger snapshot_pay after insert or update on public.krakon_timesheets
   for each row execute function public.krakon_snapshot_timesheet_pay();
 
 -- 5. Policies with extra rules ---------------------------------------------
-create policy member_read on public.krakon_equipment for select to authenticated
-  using (public.krakon_has_permission(business_id, 'equipment.view'));
-create policy member_create on public.krakon_equipment for insert to authenticated
-  with check (public.krakon_has_permission(business_id, 'equipment.create'));
-create policy member_edit on public.krakon_equipment for update to authenticated
-  using (public.krakon_has_permission(business_id, 'equipment.edit')
-      or public.krakon_has_permission(business_id, 'equipment.stock'))
-  with check (public.krakon_has_permission(business_id, 'equipment.edit')
-      or public.krakon_has_permission(business_id, 'equipment.stock'));
-
 create policy member_read on public.krakon_crew_members for select to authenticated
   using (public.krakon_has_permission(business_id, 'crew.view')
       or id = public.krakon_my_crew_id(business_id));
@@ -458,23 +444,23 @@ create policy member_edit on public.krakon_crew_pay for update to authenticated
 -- Workers enter their own hours but cannot approve them, or edit them once
 -- they are anything other than Draft or Submitted.
 create policy member_read on public.krakon_timesheets for select to authenticated
-  using (public.krakon_has_permission(business_id, 'crew.hours.viewAll')
+  using (public.krakon_has_permission(business_id, 'crew.hours.view_all')
       or public.krakon_has_permission(business_id, 'crew.hours.approve')
       or (crew_id = public.krakon_my_crew_id(business_id)
-          and public.krakon_has_permission(business_id, 'crew.hours.viewOwn')));
+          and public.krakon_has_permission(business_id, 'crew.hours.view_own')));
 create policy member_create on public.krakon_timesheets for insert to authenticated
   with check (public.krakon_has_permission(business_id, 'crew.hours.approve')
       or (crew_id = public.krakon_my_crew_id(business_id)
-          and public.krakon_has_permission(business_id, 'crew.hours.viewOwn')
+          and public.krakon_has_permission(business_id, 'crew.hours.view_own')
           and status in ('Draft','Submitted')));
 create policy member_edit on public.krakon_timesheets for update to authenticated
   using (public.krakon_has_permission(business_id, 'crew.hours.approve')
       or (crew_id = public.krakon_my_crew_id(business_id)
-          and public.krakon_has_permission(business_id, 'crew.hours.viewOwn')
+          and public.krakon_has_permission(business_id, 'crew.hours.view_own')
           and status in ('Draft','Submitted')))
   with check (public.krakon_has_permission(business_id, 'crew.hours.approve')
       or (crew_id = public.krakon_my_crew_id(business_id)
-          and public.krakon_has_permission(business_id, 'crew.hours.viewOwn')
+          and public.krakon_has_permission(business_id, 'crew.hours.view_own')
           and status in ('Draft','Submitted')));
 
 create policy member_read on public.krakon_timesheet_pay for select to authenticated
@@ -494,21 +480,21 @@ create policy member_read on public.krakon_shifts for select to authenticated
 create policy member_create on public.krakon_shifts for insert to authenticated
   with check (public.krakon_has_permission(business_id, 'crew.schedule')
       or (crew_id = public.krakon_my_crew_id(business_id)
-          and public.krakon_has_permission(business_id, 'crew.availability.manageOwn')
+          and public.krakon_has_permission(business_id, 'crew.availability.manage_own')
           and kind in ('Available','Unavailable')));
 create policy member_edit on public.krakon_shifts for update to authenticated
   using (public.krakon_has_permission(business_id, 'crew.schedule')
       or (crew_id = public.krakon_my_crew_id(business_id)
-          and public.krakon_has_permission(business_id, 'crew.availability.manageOwn')
+          and public.krakon_has_permission(business_id, 'crew.availability.manage_own')
           and kind in ('Available','Unavailable')))
   with check (public.krakon_has_permission(business_id, 'crew.schedule')
       or (crew_id = public.krakon_my_crew_id(business_id)
-          and public.krakon_has_permission(business_id, 'crew.availability.manageOwn')
+          and public.krakon_has_permission(business_id, 'crew.availability.manage_own')
           and kind in ('Available','Unavailable')));
 
 create policy member_read on public.krakon_shift_requests for select to authenticated
   using (public.krakon_has_permission(business_id, 'crew.schedule')
-      or public.krakon_has_permission(business_id, 'crew.availability.manageOwn'));
+      or public.krakon_has_permission(business_id, 'crew.availability.manage_own'));
 create policy member_create on public.krakon_shift_requests for insert to authenticated
   with check (public.krakon_has_permission(business_id, 'crew.schedule'));
 create policy member_edit on public.krakon_shift_requests for update to authenticated

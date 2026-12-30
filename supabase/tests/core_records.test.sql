@@ -25,10 +25,10 @@ select id as biz_a from krakon_businesses where name='Existing A' \gset
 
 insert into krakon_business_roles (business_id,role_key,name) values (:'biz_a','crew','Crew') returning id as r_crew \gset
 insert into krakon_business_roles (business_id,role_key,name) values (:'biz_a','ops','Ops') returning id as r_ops \gset
-insert into krakon_role_permissions select :'biz_a',:'r_crew',k,true from unnest(array['jobs.view','crew.hours.viewOwn','crew.availability.manageOwn']) k;
-insert into krakon_role_permissions select :'biz_a',:'r_ops',k,true from unnest(array['jobs.view','jobs.edit','crew.view','crew.manage','crew.hours.viewAll','crew.hours.approve']) k;
+insert into krakon_role_permissions (business_id,role_id,permission_key,granted) select :'biz_a',:'r_crew',k,true from unnest(array['jobs.view','crew.hours.view_own','crew.availability.manage_own']) k;
+insert into krakon_role_permissions (business_id,role_id,permission_key,granted) select :'biz_a',:'r_ops',k,true from unnest(array['jobs.view','jobs.edit','crew.view','crew.manage','crew.hours.view_all','crew.hours.approve']) k;
 insert into krakon_business_memberships (business_id,user_id,role_id,status) values
-  (:'biz_a',:worker,:'r_crew','active'),(:'biz_a',:manager,:'r_ops','active'),(:'biz_a',:ex,:'r_crew','removed');
+  (:'biz_a',:worker,:'r_crew','active'),(:'biz_a',:manager,:'r_ops','active'),(:'biz_a',:ex,:'r_crew','suspended');
 
 set role authenticated;
 
@@ -85,17 +85,20 @@ update krakon_timesheets set status='Approved' where id='h1';
 select pg_temp.ok('manager can approve hours', (select status='Approved' from krakon_timesheets where id='h1'));
 select pg_temp.ok('manager without pay permission sees no pay', (select count(*) from krakon_crew_pay)+(select count(*) from krakon_timesheet_pay)=0);
 select pg_temp.denied('manager cannot link self to a crew record to see pay', format($$update krakon_crew_members set user_id=%L where id='u2'$$, :manager));
+update krakon_jobs set progress='Loaded' where id='ev1';
+select pg_temp.ok('jobs.edit allows editing', (select progress='Loaded' from krakon_jobs where id='ev1'));
+select pg_temp.denied('jobs.edit does not allow creating', format($$insert into krakon_jobs (business_id,id) values (%L,'ev9')$$, :'biz_a'));
 select pg_temp.denied('editing does not imply deleting', $$update krakon_jobs set deleted_at=now()$$);
 
 select pg_temp.act_as(:worker);
 select pg_temp.denied('approved hours are locked', $$update krakon_timesheets set minutes=9999 where id='h1'$$);
 
--- Conflict detection, removed member, signed-out visitor
+-- Conflict detection, suspended member, signed-out visitor
 select pg_temp.act_as(:owner_a);
-update krakon_jobs set name='First' where id='ev1' and version=1;
-select pg_temp.denied('stale edit is rejected', $$update krakon_jobs set name='Second' where id='ev1' and version=1$$);
+update krakon_jobs set name='First' where id='ev1' and version=2;
+select pg_temp.denied('stale edit is rejected', $$update krakon_jobs set name='Second' where id='ev1' and version=2$$);
 select pg_temp.act_as(:ex);
-select pg_temp.ok('removed member sees nothing', (select count(*) from krakon_jobs)+(select count(*) from krakon_crew_members)+(select count(*) from krakon_shifts)=0);
+select pg_temp.ok('suspended member sees nothing', (select count(*) from krakon_jobs)+(select count(*) from krakon_crew_members)+(select count(*) from krakon_shifts)=0);
 reset role; set role anon;
 select pg_temp.denied('signed-out visitor is refused', $$select 1 from krakon_jobs$$);
 reset role;
