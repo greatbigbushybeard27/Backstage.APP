@@ -1,5 +1,5 @@
 /* Converts between the app's single `data` object and the KRAKON Core tables
- * (supabase/migrations/20261230150000_core_operational_records.sql).
+ * (supabase/migrations/20261230141441_core_operational_records.sql).
  *
  * Pure functions: no network or storage. Not loaded by index.html yet.
  *

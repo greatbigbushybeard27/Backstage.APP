@@ -1,7 +1,7 @@
 -- KRAKON Core operational records: customers, jobs, crew, timesheets, rota,
 -- equipment, vehicles and tasks.
 --
--- NOT YET APPLIED to the KRAKON project. Test with supabase/tests/run.sh.
+-- Applied to the KRAKON project on 30 December 2026. Test with supabase/tests/run.sh.
 --
 -- Conventions
 --   * Primary key is (business_id, id). The app generates text ids offline.
