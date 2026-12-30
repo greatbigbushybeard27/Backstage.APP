@@ -1,7 +1,7 @@
 /* Converts between the app's single `data` object and the KRAKON Core tables
  * (supabase/migrations/20261230141441_core_operational_records.sql).
  *
- * Pure functions: no network or storage. Not loaded by index.html yet.
+ * Pure functions: no network or storage. core/cloud-sync.js does the syncing.
  *
  * A field moves to a column only when the column holds it exactly. Anything
  * else (such as an empty date) stays in `details`, so nothing is lost.
@@ -60,6 +60,18 @@
   // Parents before children, because pay and private rows need their parent row.
   const TABLE_ORDER = Object.keys(FIELDS).flatMap(t => t === 'krakon_timesheets' ? [t, 'krakon_timesheet_pay'] : [t]);
 
+  // The columns the app owns. Everything else (version, updated_at, user_id…)
+  // is managed by the server.
+  const COLUMNS = {};
+  for (const t of Object.keys(FIELDS)) COLUMNS[t] = [...Object.values(FIELDS[t]).map(f => f[0]), 'details'];
+  COLUMNS.krakon_timesheets.push('segments');
+  COLUMNS.krakon_equipment.push('kind');
+  COLUMNS.krakon_equipment_allocations.push('equipment_id');
+  COLUMNS.krakon_timesheet_pay = ['rate_snapshot', 'segment_rates'];
+  const KEYS = { krakon_crew_private: 'crew_id', krakon_crew_pay: 'crew_id', krakon_timesheet_pay: 'timesheet_id' };
+  const keyColumn = table => KEYS[table] || 'id';
+  const COLLECTIONS = [...HANDLED];
+
   function pack(table, record, omit) {
     const columns = {}, details = {};
     for (const [column] of Object.values(FIELDS[table])) columns[column] = null;
@@ -89,7 +101,7 @@
     TABLE_ORDER.forEach(t => { tables[t] = []; });
 
     function add(table, collection, record, omit, extra) {
-      const fail = reason => { problems.push({ collection, id: isObject(record) ? record.id : undefined, reason }); return false; };
+      const fail = reason => { problems.push({ collection, id: isObject(record) ? record.id : undefined, reason, record }); return false; };
       if (!isObject(record)) return fail('not a record');
       if (typeof record.id !== 'string' || !record.id || record.id.length > 200) return fail('missing or invalid id');
       seen[table] = seen[table] || new Set();
@@ -120,7 +132,7 @@
 
     for (const h of list('hours')) {
       const segments = isObject(h) && Array.isArray(h.segments) ? h.segments : [];
-      if (segments.some(s => !isObject(s))) { problems.push({ collection: 'hours', id: h.id, reason: 'invalid segment' }); continue; }
+      if (segments.some(s => !isObject(s))) { problems.push({ collection: 'hours', id: h.id, reason: 'invalid segment', record: h }); continue; }
       const extra = { segments: segments.map(s => { const copy = Object.assign({}, s); delete copy.rateSnapshot; return copy; }) };
       if (isObject(h) && !h.status) extra.status = 'Draft';
       if (!add('krakon_timesheets', 'hours', h, ['segments', 'rateSnapshot'], extra)) continue;
@@ -141,7 +153,7 @@
           let id = base;
           for (let n = 2; allocationIds.has(id); n++) id = base + '#' + n;
           allocationIds.add(id);
-          tables.krakon_equipment_allocations.push(Object.assign({ business_id: businessId, id, equipment_id: item.id }, pack('krakon_equipment_allocations', a, [])));
+          tables.krakon_equipment_allocations.push(Object.assign({ business_id: businessId, id, equipment_id: item.id }, pack('krakon_equipment_allocations', a, ['allocationId'])));
         });
       }
     }
@@ -192,5 +204,5 @@
     return data;
   }
 
-  return { toTables, fromTables, TABLE_ORDER };
+  return { toTables, fromTables, TABLE_ORDER, COLUMNS, COLLECTIONS, keyColumn };
 });

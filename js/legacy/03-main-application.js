@@ -2051,7 +2051,8 @@ function seedBackstageDemoData(){
  return true;
 }
 
-seedBackstageDemoData();
+// Never put demo records into a real business.
+if(!KRAKON_BUSINESS_ID)seedBackstageDemoData();
 normalizeDataShape();persistMainData();render();
 initCloud();
 setTimeout(updateGoogleSyncUI,300);

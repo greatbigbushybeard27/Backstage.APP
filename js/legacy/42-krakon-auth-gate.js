@@ -23,19 +23,18 @@ async function start(){
  }
  $('kaLogin').addEventListener('submit',async e=>{e.preventDefault();$('kaSubmit').disabled=true;msg('Signing in…');try{const {data,error}=await client.auth.signInWithPassword({email:$('kaEmail').value.trim(),password:$('kaPassword').value});if(error)throw error;sessionStorage.removeItem(B);await chooseWorkspace(data.session)}catch(err){msg(err.message||'Sign-in failed.',true)}finally{$('kaSubmit').disabled=false}});
  $('kaSignOut').addEventListener('click',async()=>{await client.auth.signOut();sessionStorage.removeItem(B);sessionStorage.removeItem(U);loginView();msg('You have been signed out.')});
- client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem(B);sessionStorage.removeItem(U);show();loginView()}});
+ client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem(B);sessionStorage.removeItem(U);if(window.KrakonIdentity){location.reload();return}show();loginView()}});
  try{
   const {data,error}=await client.auth.getSession();if(error)throw error;
   if(!data.session){sessionStorage.removeItem(B);sessionStorage.removeItem(U);loginView();return}
   if(sessionStorage.getItem(U)!==data.session.user.id)sessionStorage.removeItem(B);
-  await chooseWorkspace(data.session);
   const id=sessionStorage.getItem(B);
-  if(id&&sessionStorage.getItem(U)===data.session.user.id){
-   const {data:membership,error:checkError}=await client.from('krakon_business_memberships').select('business_id').eq('user_id',data.session.user.id).eq('business_id',id).eq('status','active').maybeSingle();
-   if(!checkError&&membership){$('krakonAuthGate').style.display='none';document.body.dataset.krakonBusinessId=id;document.body.dataset.krakonUserId=data.session.user.id}
-   else sessionStorage.removeItem(B);
-  }
- }catch(err){msg(err.message||'Unable to verify workspace access.',true);loginView()}
+  if(!id||sessionStorage.getItem(U)!==data.session.user.id){await chooseWorkspace(data.session);return}
+  $('kaLogin').hidden=true;$('kaSignOut').hidden=false;$('kaTitle').textContent='Opening your workspace';$('kaIntro').textContent='Loading your latest records.';msg('');
+  const opened=await window.KrakonApp.start({client,session:data.session,businessId:id});
+  if(!opened){sessionStorage.removeItem(B);await chooseWorkspace(data.session);return}
+  $('krakonAuthGate').style.display='none';document.body.dataset.krakonBusinessId=id;document.body.dataset.krakonUserId=data.session.user.id;
+ }catch(err){loginView();msg(err.message||'Unable to verify workspace access.',true)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

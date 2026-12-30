@@ -2,10 +2,13 @@
  * Network-first while online, cached fallback offline, and scoped cache cleanup.
  * Adds visible startup diagnostics so standalone-app failures are not silently black.
  */
-const CACHE_NAME = 'krakon-pwa-auth-v1';
+const CACHE_NAME = 'krakon-pwa-cloud-v1';
 const CORE = [
   "./index.html",
   "./core/module-registry.js",
+  "./core/cloud-records.js",
+  "./core/cloud-sync.js",
+  "./core/cloud-app.js",
   "./builder/module-loader.js",
   "./js/legacy/00-date-format.js",
   "./js/legacy/01-diagnostics.js",
@@ -65,7 +68,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith('backstage-') && key !== CACHE_NAME)
+      .filter(key => /^(backstage|krakon)-/.test(key) && key !== CACHE_NAME)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());

@@ -2427,6 +2427,15 @@ body.light-theme .progress .step{background:#eee8e1!important;color:#5f554d!impo
 body.light-theme .progress .step.active{background:#f2e4d8!important;color:#754a2c!important;border-color:#c99d7c!important}
 
 </style>
-<script src="./js/legacy/42-krakon-auth-gate.js?v=1.0.0"></script>
+<style>
+/* Hide navigation the signed-in person cannot use, and close the gaps. */
+body nav.pwa-nav.bs-bottom-nav button[data-nav-page][hidden],body .menu-drawer-link[data-page][hidden]{display:none!important}
+body nav.pwa-nav.bs-bottom-nav:has(button[hidden]){display:flex!important}
+body nav.pwa-nav.bs-bottom-nav:has(button[hidden]) button{flex:1 1 0!important}
+</style>
+<script src="./core/cloud-records.js"></script>
+<script src="./core/cloud-sync.js"></script>
+<script src="./core/cloud-app.js"></script>
+<script src="./js/legacy/42-krakon-auth-gate.js?v=2.0.0"></script>
 </body>
 </html>
